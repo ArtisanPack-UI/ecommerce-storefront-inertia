@@ -267,3 +267,23 @@ if ( ! function_exists( 'filterGroup' ) ) {
         return null;
     }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Product page helpers (#5)
+|--------------------------------------------------------------------------
+*/
+
+if ( ! function_exists( 'engineHasBackInStock' ) ) {
+    /**
+     * Whether the installed engine takes back-in-stock signups (1.4+).
+     *
+     * @since 1.0.0
+     *
+     * @return bool
+     */
+    function engineHasBackInStock(): bool
+    {
+        return class_exists( ArtisanPackUI\Ecommerce\Services\BackInStockService::class );
+    }
+}

@@ -90,6 +90,20 @@ export interface EcommerceStorefrontRegistries<TComponent> {
    * Each gets the card.
    */
   productCardActions: ClientRegistry<TComponent>;
+  /**
+   * Extra buttons beside a product page's "Add to cart" (a wishlist
+   * button), keyed by the keys a form's `actions` names
+   * (`ap.ecommerceStorefrontInertia.product.addToCartActions`). Each gets
+   * the form's props.
+   */
+  addToCartActions: ClientRegistry<TComponent>;
+  /**
+   * Product page sections and notices, keyed by the `component` a section
+   * or the sold-out notice names (`ap.ecommerceStorefrontInertia.product.sections`,
+   * `product.soldOut`): `reviews`, `related-products` and `sold-out` are
+   * built in. Each gets its `props`.
+   */
+  productSections: ClientRegistry<TComponent>;
 }
 
 /**
@@ -167,5 +181,7 @@ export function createRegistries<TComponent>(): EcommerceStorefrontRegistries<TC
     paymentDrivers: createClientRegistry<TComponent>(),
     headerActions: createClientRegistry<TComponent>(),
     productCardActions: createClientRegistry<TComponent>(),
+    addToCartActions: createClientRegistry<TComponent>(),
+    productSections: createClientRegistry<TComponent>(),
   };
 }

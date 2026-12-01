@@ -77,6 +77,15 @@ final class Pages
     public const SEARCH_INDEX = self::PREFIX . 'Search/Index';
 
     /**
+     * A product's page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const PRODUCT_SHOW = self::PREFIX . 'Product/Show';
+
+    /**
      * Whether a page name belongs to the storefront.
      *
      * @since 1.0.0

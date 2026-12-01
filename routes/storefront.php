@@ -19,8 +19,13 @@
 declare( strict_types=1 );
 
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\AddressFormatController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\BackInStockController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartAddController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CatalogController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CurrencyController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\ProductController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\RecentlyViewedController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\ReviewController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\SearchController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
 use Illuminate\Support\Facades\Route;
@@ -48,4 +53,20 @@ Route::prefix( StorefrontRoutes::pathPrefix() )
 
         // JSON: a country's address format, for the address form.
         Route::get( 'address-format', [ AddressFormatController::class, 'show' ] )->name( 'address-format' );
+
+        // --- Product page (#5) ---------------------------------------------
+        // The page (Livewire's `Product\Show`), then its purchase form's
+        // submit and live redraw, the back-in-stock signup and reviews.
+        Route::get( 'products/{product}', [ ProductController::class, 'show' ] )->where( 'product', '[A-Za-z0-9_\-]+' )->name( 'product' );
+        Route::post( 'products/{product}/cart', [ CartAddController::class, 'add' ] )->where( 'product', '[A-Za-z0-9_\-]+' )->name( 'product.add' );
+        Route::post( 'products/{product}/options', [ ProductController::class, 'form' ] )->where( 'product', '[A-Za-z0-9_\-]+' )->name( 'product.options' );
+        Route::post( 'products/{product}/notify', [ BackInStockController::class, 'store' ] )->where( 'product', '[A-Za-z0-9_\-]+' )->name( 'product.notify' );
+        Route::post( 'products/{product}/reviews', [ ReviewController::class, 'store' ] )->where( 'product', '[A-Za-z0-9_\-]+' )->name( 'product.reviews.store' );
+
+        // A product card's quick add (catalog grids, related products).
+        Route::post( 'cart/add', [ CartAddController::class, 'quickAdd' ] )->name( 'cart.add' );
+
+        // JSON: the shopper's recently viewed products.
+        Route::get( 'recently-viewed', [ RecentlyViewedController::class, 'show' ] )->name( 'recently-viewed' );
+        // --- End product page (#5) -----------------------------------------
     } );

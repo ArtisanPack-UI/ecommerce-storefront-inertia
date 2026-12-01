@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters;
 
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\CartAdditions;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontNavigation;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
@@ -113,6 +114,8 @@ final class LayoutPresenter
             'cart'          => [
                 'url'   => StorefrontRoutes::has( 'cart' ) ? StorefrontRoutes::url( 'cart' ) : null,
                 'count' => self::cartCount(),
+                // True right after an add when `cart.after_add` is `drawer` (#5).
+                'open'  => CartAdditions::pull()['openCart'],
             ],
             'currency'      => CurrencySwitcherPresenter::present(),
         ];

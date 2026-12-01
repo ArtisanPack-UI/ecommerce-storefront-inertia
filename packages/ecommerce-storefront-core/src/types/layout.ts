@@ -83,7 +83,12 @@ export interface StorefrontLayout {
   /** The search page and whether "/" focuses the header search. */
   search: { url: string | null; shortcut: boolean };
   /** The cart page and the number of units in the cart. */
-  cart: { url: string | null; count: number };
+  cart: {
+    url: string | null;
+    count: number;
+    /** True right after an add when `cart.after_add` is `drawer`: open the cart drawer. */
+    open: boolean;
+  };
   /** The currency switcher. */
   currency: StorefrontCurrencySwitcher;
 }

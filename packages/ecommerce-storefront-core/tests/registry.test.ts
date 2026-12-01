@@ -49,6 +49,8 @@ describe('createRegistries', () => {
       'paymentDrivers',
       'headerActions',
       'productCardActions',
+      'addToCartActions',
+      'productSections',
     ]);
     expect(registries.productForms.all()).toEqual([]);
     expect(registries.paymentDrivers.all()).toEqual([]);

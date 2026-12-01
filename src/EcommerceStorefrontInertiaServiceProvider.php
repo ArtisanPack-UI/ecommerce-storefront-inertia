@@ -19,7 +19,15 @@ use ArtisanPackUI\Ecommerce\Models\Product as ProductModel;
 use ArtisanPackUI\Ecommerce\Registries\ProductTypeRegistry;
 use ArtisanPackUI\Ecommerce\Registries\SatelliteRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Console\Commands\InstallCommand;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\BundledForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\DigitalForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\GroupedForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\OptionsForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\PurchaseForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\SimpleForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\VariableForm;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware\HandleStorefrontInertiaRequests;
+use ArtisanPackUI\EcommerceStorefrontInertia\Registries\ProductFormRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCache;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
@@ -94,6 +102,22 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
     public const LANG_NAMESPACE = 'ecommerce-storefront';
 
     /**
+     * The core purchase forms, by product type (#5).
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, class-string<PurchaseForm>>
+     */
+    public const PRODUCT_FORMS = [
+        'simple'                                => SimpleForm::class,
+        'variable'                              => VariableForm::class,
+        'grouped'                               => GroupedForm::class,
+        'bundled'                               => BundledForm::class,
+        'digital'                               => DigitalForm::class,
+        ProductFormRegistry::OPTIONS_FORM       => OptionsForm::class,
+    ];
+
+    /**
      * Registers the package configuration, the per-request storefront
      * services (the shopper's cart, the category paths and the page
      * context) and the translations.
@@ -112,6 +136,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->app->scoped( StorefrontCart::class );
         $this->app->scoped( CategoryPaths::class );
         $this->app->scoped( StorefrontContext::class );
+        $this->app->singleton( ProductFormRegistry::class );
 
         $this->registerTranslations();
     }
@@ -135,6 +160,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->registerRoutes();
         $this->registerCacheInvalidation();
         $this->registerListingFilter();
+        $this->registerProductForms();
     }
 
     /**
@@ -312,5 +338,24 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
                 ? $query->whereIn( ( new ProductModel() )->qualifyColumn( 'type' ), app( ProductTypeRegistry::class )->keys() )
                 : $query;
         } );
+    }
+
+    /**
+     * Registers the core purchase forms, leaving any a satellite
+     * registered first in place (#5).
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerProductForms(): void
+    {
+        $registry = $this->app->make( ProductFormRegistry::class );
+
+        foreach ( self::PRODUCT_FORMS as $type => $form ) {
+            if ( ! $registry->has( $type ) ) {
+                $registry->register( $type, $form );
+            }
+        }
     }
 }

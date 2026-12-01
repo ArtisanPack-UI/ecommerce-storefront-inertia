@@ -71,6 +71,13 @@ Filters fired with `applyFilters()` from `artisanpack-ui/hooks`. They keep the L
 | `ap.ecommerceStorefrontInertia.address.postcodeExamples` | `array $examples` | `array` | Example postcodes per country, for the "For example: …" hint. |
 | `ap.ecommerceStorefrontInertia.catalog.sorts` | `array $sorts` | `array` | The listing's sort options, key => label. Keys must be engine sorts (`CatalogQuery::SORTS`); `relevance` is offered on the search page only. |
 | `ap.ecommerceStorefrontInertia.catalog.filters` | `array $filters`, `array $context` | `array` | The listing's filter groups, key => definition; `$context` holds the `category`, `tag` and `featured` scope (and `search`, the term, on the search page). Unset a core key (`category`, `tag`, `price`, `attributes`, `in_stock`, `on_sale`, `rating`) to remove it, restrict the attribute groups with `attributes.only`, or add a group: `[ 'type' => 'options'\|'toggle', 'label', 'options' => value => label, 'apply' => fn ( CatalogQuery $query, array\|bool $value ) ]`, read from `f[{key}]`. Custom groups are left off the search page. |
+| `ap.ecommerceStorefrontInertia.product.sections` | `array $sections`, `Product $product` | `array` | The sections below the product summary: key => `[ component, position, params ]`; `component` is a `productSections` client key, `params` its props (scalars and arrays only). Defaults: `reviews` (10), `upsells` (20) and `related` (30). |
+| `ap.ecommerceStorefrontInertia.product.highlights` | `array $highlights`, `Product $product` | `array` | The highlights under the purchase form: `[ icon, title, description ]` rows. The default is "Free shipping over …" when `cart.free_shipping_threshold` is set. |
+| `ap.ecommerceStorefrontInertia.product.shippingReturns` | `string $html`, `Product $product` | `string` | The "Shipping & returns" content (HTML, made safe before it is sent). |
+| `ap.ecommerceStorefrontInertia.product.soldOut` | `string\|null $component`, `Product $product`, `?ProductVariant $variant` | `string\|null` | The sold-out notice's `productSections` client key (`sold-out`), or null for none. Left out while the form offers the back-in-stock signup. |
+| `ap.ecommerceStorefrontInertia.product.addToCartActions` | `array $actions`, `Product $product` | `array` | Extra buttons beside "Add to cart": `addToCartActions` client keys. |
+| `ap.ecommerceStorefrontInertia.product.backInStockEnabled` | `bool $enabled`, `Product $product` | `bool` | Whether a sold-out product offers the "Notify me" signup (engine 1.4+). |
+| `ap.ecommerceStorefrontInertia.recentlyViewed.productIds` | `array $ids`, `int $limit`, `?Customer $customer`, `?Product $product` | `array` | The shopper's recently viewed product ids, most recent first (answered by ecommerce-recently-viewed). |
 
 ### Client hooks
 
@@ -78,7 +85,7 @@ Fired with `@artisanpack-ui/hooks-js` by the React and Vue storefronts. The name
 
 | Constant | Hook | Kind | Arguments |
 |---|---|---|---|
-| `HOOKS.register` | `ap.ecommerceStorefront.register` | Action | `registries: EcommerceStorefrontRegistries` (`productForms`, `paymentDrivers`, `headerActions`, `productCardActions`) |
+| `HOOKS.register` | `ap.ecommerceStorefront.register` | Action | `registries: EcommerceStorefrontRegistries` (`productForms`, `paymentDrivers`, `headerActions`, `productCardActions`, `addToCartActions`, `productSections`) |
 | `HOOKS.pageProps` | `ap.ecommerceStorefront.pageProps` | Filter | `props`, `pageName` |
 | `HOOKS.toast` | `ap.ecommerceStorefront.toast` | Filter | `toast: StorefrontToast`; return null to drop it |
 
@@ -101,6 +108,13 @@ Every storefront route sits under `storefront.route_prefix`, is named under `sto
 | GET | `/shop/tag/{tag}` | `artisanpack.ecommerce.storefront.tag` | `EcommerceStorefront/Catalog/TagShow`; an unknown slug is a 404. |
 | GET | `/shop/search?q=` | `artisanpack.ecommerce.storefront.search` | `EcommerceStorefront/Search/Index`, sent with `X-Robots-Tag: noindex, follow`. Each search counts against the engine's `ecommerce.catalog.read` limit. |
 | GET | `/shop/search/suggest?q=` | `artisanpack.ecommerce.storefront.search.suggest` | JSON: the header search box's suggestions (`StorefrontHeaderSearchResults`); counts against `ecommerce.catalog.read`. |
+| GET | `/shop/products/{product}` | `artisanpack.ecommerce.storefront.product` | `EcommerceStorefront/Product/Show` (`?variant=`, `?review-rating=`, `?reviews-page=`); a hidden product or one whose type is uninstalled is a 404. |
+| POST | `/shop/products/{product}/cart` | `artisanpack.ecommerce.storefront.product.add` | Adds what the purchase form chose (the form's own fields, validated by its rules; `ecommerce.cart.mutate` limiter) and goes back with the `cart.after_add` feedback. |
+| POST | `/shop/products/{product}/options` | `artisanpack.ecommerce.storefront.product.options` | JSON: the purchase form redrawn for the posted state (`options`, or `selected` and `changed`): `{ component, props }`. |
+| POST | `/shop/products/{product}/notify` | `artisanpack.ecommerce.storefront.product.notify` | The back-in-stock signup (`email`, and `variant_id` / `selected` for a variant; `ecommerce.backInStock.subscribe` limiter). |
+| POST | `/shop/products/{product}/reviews` | `artisanpack.ecommerce.storefront.product.reviews.store` | Files a review (`rating`, `title`, `body`, and for guests `author_name`, `author_email`; `ecommerce.review.submit` limiter). A refusal lands on `review`. |
+| POST | `/shop/cart/add` | `artisanpack.ecommerce.storefront.cart.add` | A product card's quick add (`product_id`, optional `quantity`); goes back with the `cart.after_add` feedback or an error toast. |
+| GET | `/shop/recently-viewed` | `artisanpack.ecommerce.storefront.recently-viewed` | JSON: the shopper's recently viewed products (`StorefrontRecentlyViewed`); `product`, `limit`, `columns`, `heading`. |
 
 The catalog, category, tag and search pages read the listing from the query string: `sort`, `per_page`, `page`, `category`, `tag`, `price_min`, `price_max`, `price_currency`, `attr[{key}][]`, `in_stock`, `on_sale`, `rating` and `f[{key}]` (plus `q` on search). Malformed values fall back to the defaults instead of failing.
 
@@ -127,7 +141,7 @@ All under `ArtisanPackUI\EcommerceStorefrontInertia`.
 | Class | Use |
 |---|---|
 | `EcommerceStorefrontInertiaServiceProvider` | `VERSION`, `PACKAGE_NAME`, `CONFIG_KEY`, `VIEW_NAMESPACE`, `LANG_NAMESPACE`, `satelliteDescriptor()` |
-| `Inertia\Pages` | Page name constants (`PREFIX`, `CATALOG_INDEX`, `CATALOG_CATEGORY_SHOW`, `CATALOG_TAG_SHOW`, `SEARCH_INDEX`) and `isStorefrontPage( $name )` |
+| `Inertia\Pages` | Page name constants (`PREFIX`, `CATALOG_INDEX`, `CATALOG_CATEGORY_SHOW`, `CATALOG_TAG_SHOW`, `SEARCH_INDEX`, `PRODUCT_SHOW`) and `isStorefrontPage( $name )` |
 | `Support\StorefrontRoutes` | `STOREFRONT`, `ACCOUNT`, `prefix( $group )`, `name( $name, $group )`, `has( $name, $group )`, `url( $name, $parameters, $absolute, $group )`, `pathPrefix( $group )`, `middleware( $group )` |
 | `Support\SharedProps` | `KEY`, `FILTER`, `resolve( $request )` |
 | `Inertia\Presenters\LayoutPresenter` | `present( $user )`: the layout keys of the shared prop; `headerActions()`, `account( $user )`, `auth()` |
@@ -148,8 +162,16 @@ All under `ArtisanPackUI\EcommerceStorefrontInertia`.
 | `Inertia\Presenters\Catalog\CatalogPagePresenter` | `catalog()`, `category( $category )`, `tag( $tag )`: the pages' headers and breadcrumbs |
 | `Inertia\Presenters\Catalog\ProductGridPresenter` | `present( $options )`: a fixed product grid for blocks (`source`, `category`, `tag`, `ids`, `sort`, `limit`, `columns`, `showPrice`, `showRating`, `showAddToCart`, `heading`); `SOURCES`, `SORTS`, `MAX_LIMIT` |
 | `Inertia\Presenters\Catalog\HeaderSearchPresenter` | `present( $term )`: the header search suggestions; `highlight( $text, $term )`, `MIN_LENGTH`, `LIMIT` |
-| `Support\SafeHtml` | `clean( $html )`: rich text (category descriptions) through `kses()` with the storefront's allow list |
+| `Support\SafeHtml` | `clean( $html )`: rich text (category and product descriptions, filtered HTML) through `kses()` with the storefront's allow list |
 | `Support\DisplayData` | `for( $product )`: a copy of a product with its display relations loaded |
+| `Inertia\Presenters\ProductPagePresenter` | `present( $product, $request )`, `find( $slug )`, `variant( $product, $value )`, `sections( $product, $request )`, `related( $product, $sections )`, `soldOut( $product, $variant, $form )`, `defaultSections()` |
+| `Inertia\Presenters\ReviewsPresenter` | `present( $product, $request )`, `eligibility( $product )`, `reasonMessage( $reason )`, `normalizedRating( $value )`, `perPage()`, `PAGE_NAME`, `RATING_PARAMETER` |
+| `Inertia\Presenters\RelatedProductsPresenter` | `present( $product, $type, $limit, $heading, $columns )`, `heading( $type )` |
+| `Inertia\Presenters\RecentlyViewedPresenter` | `present( $product, $limit, $columns, $heading )`, `MAX_IDS` |
+| `Registries\ProductFormRegistry` | `register( $typeKey, $formClass )`, `has()`, `all()`, `keyFor( $product )`, `for( $product )`, `OPTIONS_FORM` |
+| `Forms\PurchaseForm` | The base of a purchase form (extend it for a product type): `props( $state )`, `present( $state )`, `prepare( $input )`, `rules()`, `messages()`, `attributes()`, `lines( $input )`, `blockedReason()`, `outOfStock()`, `offersBackInStock()`, `notifyVariant()`, `addToCartActions()`, `addedDetails( $items )`, `backInStockEnabled( $product )`, `money( $money )` |
+| `Forms\SimpleForm`, `VariableForm`, `GroupedForm`, `BundledForm`, `DigitalForm`, `OptionsForm` | The core purchase forms |
+| `Support\CartAdditions` | `add( $lines )`: adds lines under `ecommerce.cart.mutate`, keeping each refusal on its field; `feedback( $name, $details )`: the `cart.after_add` feedback; `pull()` |
 | `Support\StorefrontNavigation` | `header()`, `footer()`, `mark( $name )` |
 | `Support\StorefrontCart` | The shopper's cart (scoped): `current( $create )`, `remember()`, `refresh()`, `count()`, `customer()`, `subject()`, `currency()`, `rememberCurrency( $code )` |
 | `Support\StorefrontContext` | The page being rendered and its product, category, tag or order (scoped) |
@@ -221,7 +243,7 @@ From `@artisanpack-ui/ecommerce-storefront-core`.
 | `createRegistries()` | Function | The registries handed to `HOOKS.register` |
 | `createClientRegistry()` | Function | A keyed, ordered registry |
 | `RegistryError` | Class | Thrown for an invalid registration |
-| `ClientRegistry`, `EcommerceStorefrontRegistries`, `RegistryEntry`, `RegisterOptions` | Types | The registry contracts (`productForms`, `paymentDrivers`, `headerActions`, `productCardActions`) |
+| `ClientRegistry`, `EcommerceStorefrontRegistries`, `RegistryEntry`, `RegisterOptions` | Types | The registry contracts (`productForms`, `paymentDrivers`, `headerActions`, `productCardActions`, `addToCartActions`, `productSections`) |
 | `EcommerceStorefrontHookName` | Type | A client hook name |
 
 ### Prop types
@@ -248,6 +270,11 @@ From `@artisanpack-ui/ecommerce-storefront-core`.
 | `CatalogIndexPageProps`, `CatalogCategoryShowPageProps`, `CatalogTagShowPageProps`, `SearchIndexPageProps` | The catalog, category, tag and search pages' props |
 | `StorefrontCurrencySwitcher`, `StorefrontCurrencyItem` | The currency switcher |
 | `StorefrontEmptyStateProps`, `StorefrontQuantityProps`, `StorefrontRatingInputProps`, `StorefrontSearchBoxProps`, `StorefrontSkeletonProps`, `StorefrontFieldProps`, `StorefrontFieldControl` | The options of the components with no server data |
+| `ProductShowProps`, `ProductShowPageProps`, `StorefrontProductSection` | The product page (`EcommerceStorefront/Product/Show`) |
+| `StorefrontPurchaseForm`, `StorefrontPurchaseFormProps`, `StorefrontPurchaseFormBase`, `StorefrontPurchaseFormRedraw`, `StorefrontBackInStock` | A purchase form, its shared props and the "Notify me" signup |
+| `StorefrontSimpleFormProps`, `StorefrontVariableFormProps`, `StorefrontVariationGroup`, `StorefrontVariationOption`, `StorefrontVariantRow`, `StorefrontGroupedFormProps`, `StorefrontGroupedRow`, `StorefrontBundledFormProps`, `StorefrontDigitalFormProps`, `StorefrontOptionsFormProps`, `StorefrontOptionField`, `StorefrontOptionFieldType`, `StorefrontOptionChoice` | The core purchase forms |
+| `StorefrontProductReviews`, `StorefrontReview` | The reviews section |
+| `StorefrontRelatedProducts`, `StorefrontRecentlyViewed` | Related products and the recently viewed row |
 
 `TOASTER_PLACEMENTS` (constant): the toaster's placements, `top-end` from 768px (`desktopQuery`) and `bottom` below.
 
