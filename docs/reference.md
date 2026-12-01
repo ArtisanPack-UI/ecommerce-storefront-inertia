@@ -62,6 +62,13 @@ Filters fired with `applyFilters()` from `artisanpack-ui/hooks`. They keep the L
 |---|---|---|---|
 | `ap.ecommerceStorefrontInertia.sharedProps` | `array $props`, `Request $request` | `array` | Builds the `ecommerceStorefront` prop every page receives. |
 | `ap.ecommerceStorefrontInertia.layout.viteEntries` | `array $entries` | `array` | The Vite entries the root view loads (`[ inertia.entry ]`). |
+| `ap.ecommerceStorefrontInertia.layout.navigation` | `array $links` | `array` | The header's store navigation: a list of `label`, `url` and `current`. Incomplete links and unsafe URLs are dropped. |
+| `ap.ecommerceStorefrontInertia.layout.footerLinks` | `array $columns` | `array` | The footer's columns: key => `[ title, links ]` (`shop`, `help`, `account`). Empty columns, incomplete links and unsafe URLs are dropped. |
+| `ap.ecommerceStorefrontInertia.header.actions` | `array $actions` | `array` | The header's action slots: key => client component key (`currency`, `account`, `cart`), rendered from the `headerActions` client registry. |
+| `ap.ecommerceStorefrontInertia.catalog.productCard` | `array $card`, `Product $product` | `array` | A product card's fields, in the Livewire card's shape (`price` a `DisplayPrice`, `stock` a `StockStatus`; `actions` are `productCardActions` client keys). Values of the wrong type fall back to the default. |
+| `ap.ecommerceStorefrontInertia.address.regions` | `array $regions` | `array` | Regions per country: `[ 'US' => [ 'CA' => 'California', … ] ]`. |
+| `ap.ecommerceStorefrontInertia.address.postcodePatterns` | `array $patterns` | `array` | Postcode regexes per country; a country with one requires a postcode. |
+| `ap.ecommerceStorefrontInertia.address.postcodeExamples` | `array $examples` | `array` | Example postcodes per country, for the "For example: …" hint. |
 
 ### Client hooks
 
@@ -69,7 +76,7 @@ Fired with `@artisanpack-ui/hooks-js` by the React and Vue storefronts. The name
 
 | Constant | Hook | Kind | Arguments |
 |---|---|---|---|
-| `HOOKS.register` | `ap.ecommerceStorefront.register` | Action | `registries: EcommerceStorefrontRegistries` |
+| `HOOKS.register` | `ap.ecommerceStorefront.register` | Action | `registries: EcommerceStorefrontRegistries` (`productForms`, `paymentDrivers`, `headerActions`, `productCardActions`) |
 | `HOOKS.pageProps` | `ap.ecommerceStorefront.pageProps` | Filter | `props`, `pageName` |
 | `HOOKS.toast` | `ap.ecommerceStorefront.toast` | Filter | `toast: StorefrontToast`; return null to drop it |
 
@@ -86,6 +93,8 @@ Every storefront route sits under `storefront.route_prefix`, is named under `sto
 | Method | Path | Name | Page |
 |---|---|---|---|
 | GET | `/shop` | `artisanpack.ecommerce.storefront.catalog` | `EcommerceStorefront/Catalog/Index` |
+| POST | `/shop/currency` | `artisanpack.ecommerce.storefront.currency` | Switches the shopper's currency (`currency`), re-pricing the cart (`ecommerce.cart.mutate` limiter), and goes back with a toast. |
+| GET | `/shop/address-format?country=US` | `artisanpack.ecommerce.storefront.address-format` | JSON: a country's address format (`StorefrontAddressFormat`), for the address form. |
 
 ## Middleware
 
@@ -113,8 +122,34 @@ All under `ArtisanPackUI\EcommerceStorefrontInertia`.
 | `Inertia\Pages` | Page name constants (`PREFIX`, `CATALOG_INDEX`) and `isStorefrontPage( $name )` |
 | `Support\StorefrontRoutes` | `STOREFRONT`, `ACCOUNT`, `prefix( $group )`, `name( $name, $group )`, `has( $name, $group )`, `url( $name, $parameters, $absolute, $group )`, `pathPrefix( $group )`, `middleware( $group )` |
 | `Support\SharedProps` | `KEY`, `FILTER`, `resolve( $request )` |
+| `Inertia\Presenters\LayoutPresenter` | `present( $user )`: the layout keys of the shared prop; `headerActions()`, `account( $user )`, `auth()` |
+| `Inertia\Presenters\CurrencySwitcherPresenter` | `present()`: the currency switcher |
+| `Inertia\Presenters\MoneyPresenter` | `present( $amount, $currency, $locale, $equivalent, $equivalentCurrency )`, `MINUS` |
+| `Inertia\Presenters\PricePresenter` | `present( ?DisplayPrice $price, $showTax, $locale )`, `percentOff( $price )`, `taxNote( $price )` |
+| `Inertia\Presenters\StockStatusPresenter` | `present( StockStatus\|Product\|ProductVariant\|null $stock, $showCount )`, `status()`, `label()`, `STATES` |
+| `Inertia\Presenters\RatingSummaryPresenter` | `present( $rating, $count, $href )`, `format( $rating )` |
+| `Inertia\Presenters\ProductCardPresenter` | `present( $product, $currency, $price, $stock, $quickAdd, $headingLevel )`, `fields()`, `relations()`, `quickAddable( $product )`, `FILTER` |
+| `Inertia\Presenters\CategoryGridPresenter` | `present( $parent, $limit, $columns, $showCounts, $showImages, $heading )` |
+| `Inertia\Presenters\GalleryPresenter` | `present( $images, $name, $active, $thumbnails, $zoom )` |
+| `Inertia\Presenters\OptionsPresenter` | `swatches( $options )`, `chosenLabel( $swatches )`, `choiceCards( $options )`, `selectOptions( $options, $valueKey, $labelKey )` |
+| `Inertia\Presenters\AddressPresenter` | `present( $address, $showPhone )` |
+| `Inertia\Presenters\AddressFormPresenter` | `present( $country, $withName, $requireName )`, `fields()`, `format( $country )`, `FIELDS` |
+| `Inertia\Presenters\PriceRangePresenter` | `present( $min, $max, $currency, $step, $from, $to )` |
+| `Support\StorefrontNavigation` | `header()`, `footer()`, `mark( $name )` |
+| `Support\StorefrontCart` | The shopper's cart (scoped): `current( $create )`, `remember()`, `refresh()`, `count()`, `customer()`, `subject()`, `currency()`, `rememberCurrency( $code )` |
+| `Support\StorefrontContext` | The page being rendered and its product, category, tag or order (scoped) |
+| `Support\StorefrontRateLimits` | `attempt( $policy, $callback, $subject, &$retryAfter )`: runs an action through an engine rate limit, queueing a "Slow down" toast when throttled |
+| `Support\CategoryPaths` | The category tree (scoped): `nodes()`, `node()`, `bySlug()`, `ancestry()`, `path()`, `url()`, `children()`, `descendants()`, `subtreeTotals()` |
+| `Support\StorefrontCache` | The category and filter count cache: `remember()`, `key()`, `flush()`, `ttl()` |
+| `Support\GridColumns` | `clamp( $columns )` |
+| `Support\ProductImages` | `card()`, `gallery()`, `withVariants()`, `media()`, `preload()`, `preloadCards()`, `safeUrl()`, `safeSrcset()`, `dimensions()`, `fake()` |
+| `Support\AddressFormats` | `regions()`, `regionName()`, `postcodeLabel()`, `postcodeHint()`, `postcodePattern()`, `postcodeIsValid()` |
+| `Support\Countries` | `name( $code, $locale )`, `options( $locale )` |
+| `Support\CurrencyNames` | `name()`, `symbol()`, `label()` |
+| `Support\SafeUrl` | `href( $url )`: the URL when its scheme is safe for a link |
+| `Support\ToastPayload` | `make( $color, $title, $description, $options )`, `isValid( $toast )` |
 | `Support\TextDirection` | `for( $locale )`: `rtl` or `ltr` from `storefront.rtl_locales` |
-| `Support\Toasts` | `success()`, `warning()`, `error()`, `push( $color, $title, $description )`, `pull()` |
+| `Support\Toasts` | `success()`, `warning()`, `error()`, `push( $color, $title, $description, $options )`, `pull()` |
 | `Support\Translations` | `catalogue( $locale )`, `json( $locale )`, `direction( $locale )`, `htmlLang( $locale )`, `flush()` |
 | `Testing\DemoStore` | `OPTIONS`, `seed( $fresh )`: the fixed demo store shared by tests, stories and the parity gates |
 
@@ -171,7 +206,7 @@ From `@artisanpack-ui/ecommerce-storefront-core`.
 | `createRegistries()` | Function | The registries handed to `HOOKS.register` |
 | `createClientRegistry()` | Function | A keyed, ordered registry |
 | `RegistryError` | Class | Thrown for an invalid registration |
-| `ClientRegistry`, `EcommerceStorefrontRegistries`, `RegistryEntry`, `RegisterOptions` | Types | The registry contracts (`productForms`, `paymentDrivers`) |
+| `ClientRegistry`, `EcommerceStorefrontRegistries`, `RegistryEntry`, `RegisterOptions` | Types | The registry contracts (`productForms`, `paymentDrivers`, `headerActions`, `productCardActions`) |
 | `EcommerceStorefrontHookName` | Type | A client hook name |
 
 ### Prop types
@@ -181,7 +216,19 @@ From `@artisanpack-ui/ecommerce-storefront-core`.
 | `EcommerceStorefrontSharedProps` | The `ecommerceStorefront` prop |
 | `StorefrontPageProps<TProps>` | A page's props plus the shared ones |
 | `StorefrontRouteGroup` | One route group's `namePrefix` and `base` |
-| `StorefrontToast` | A queued toast |
+| `StorefrontToast` | A queued toast (`title`, `description`, `color`, and optionally `variant`, `id`, `icon`, `action`) |
+| `StorefrontLayout`, `StorefrontNavLink`, `StorefrontFooterColumn`, `StorefrontFooterLink`, `StorefrontHeaderAction` | The layout keys of the shared prop |
+| `StorefrontMoney`, `StorefrontPrice`, `StorefrontPriceKind`, `StorefrontStockStatus`, `StorefrontStockStatusKey`, `StorefrontRatingSummary`, `StorefrontStatusColor` | Money, price, stock and rating |
+| `StorefrontProductCard`, `StorefrontProductCardCta`, `StorefrontImage` | A product card |
+| `StorefrontCategoryGrid`, `StorefrontCategoryTile` | A category grid |
+| `StorefrontGallery`, `StorefrontGalleryItem` | A product gallery |
+| `StorefrontSwatchOption`, `StorefrontChoiceCardOption`, `StorefrontSelectOption` | Choice options |
+| `StorefrontAddress`, `StorefrontAddressForm`, `StorefrontAddressFormat`, `StorefrontAddressFormField`, `StorefrontAddressFieldName`, `StorefrontAddressValues` | Addresses and the address form |
+| `StorefrontPriceRange` | The price filter |
+| `StorefrontCurrencySwitcher`, `StorefrontCurrencyItem` | The currency switcher |
+| `StorefrontEmptyStateProps`, `StorefrontQuantityProps`, `StorefrontRatingInputProps`, `StorefrontSearchBoxProps`, `StorefrontSkeletonProps`, `StorefrontFieldProps`, `StorefrontFieldControl` | The options of the components with no server data |
+
+`TOASTER_PLACEMENTS` (constant): the toaster's placements, `top-end` from 768px (`desktopQuery`) and `bottom` below.
 
 ### Stylesheet
 

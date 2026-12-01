@@ -18,6 +18,10 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia;
 use ArtisanPackUI\Ecommerce\Registries\SatelliteRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Console\Commands\InstallCommand;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware\HandleStorefrontInertiaRequests;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCache;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -87,7 +91,9 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
     public const LANG_NAMESPACE = 'ecommerce-storefront';
 
     /**
-     * Registers the package configuration and the translations.
+     * Registers the package configuration, the per-request storefront
+     * services (the shopper's cart, the category paths and the page
+     * context) and the translations.
      *
      * @since 1.0.0
      *
@@ -99,6 +105,10 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
             __DIR__ . '/../config/artisanpack/ecommerce-storefront-inertia.php',
             self::CONFIG_KEY,
         );
+
+        $this->app->scoped( StorefrontCart::class );
+        $this->app->scoped( CategoryPaths::class );
+        $this->app->scoped( StorefrontContext::class );
 
         $this->registerTranslations();
     }
@@ -120,6 +130,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->registerCommands();
         $this->registerRoutes();
+        $this->registerCacheInvalidation();
     }
 
     /**
@@ -266,5 +277,18 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         }
 
         $this->loadRoutesFrom( __DIR__ . '/../routes/storefront.php' );
+    }
+
+    /**
+     * Clears the storefront cache (category tree, facet and category
+     * counts) whenever the catalog changes ({@see StorefrontCache}).
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerCacheInvalidation(): void
+    {
+        StorefrontCache::boot();
     }
 }

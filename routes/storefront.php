@@ -18,6 +18,8 @@
 
 declare( strict_types=1 );
 
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\AddressFormatController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CurrencyController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\StorefrontPageController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
 use Illuminate\Support\Facades\Route;
@@ -27,4 +29,10 @@ Route::prefix( StorefrontRoutes::pathPrefix() )
     ->name( StorefrontRoutes::prefix() )
     ->group( static function (): void {
         Route::get( '/', [ StorefrontPageController::class, 'catalog' ] )->name( 'catalog' );
+
+        // The currency switcher (Livewire's `Currency\Switcher`).
+        Route::post( 'currency', [ CurrencyController::class, 'update' ] )->name( 'currency' );
+
+        // JSON: a country's address format, for the address form.
+        Route::get( 'address-format', [ AddressFormatController::class, 'show' ] )->name( 'address-format' );
     } );

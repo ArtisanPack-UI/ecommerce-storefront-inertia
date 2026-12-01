@@ -10,3 +10,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The package scaffold: service provider, config (`artisanpack.ecommerce-storefront-inertia`), storefront route group and Inertia middleware, the Inertia root view, the install command, the satellite descriptor and the demo-store fixture seeder.
 - `@artisanpack-ui/ecommerce-storefront-core`: page names and resolver, translations, money helpers, client hook names, registry contracts, prop types and the storefront stylesheet.
+- The storefront layout and shared components (#3): the layout's shared props (store, header and footer navigation, header actions, account and auth links, search, cart count, currency switcher), the currency switcher route, the `address-format` JSON route, toasts with the Livewire toaster's payload, presenters for the shared `ec-*` components, and their `-core` prop types.

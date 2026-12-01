@@ -43,14 +43,15 @@ final class Toasts
      *
      * @since 1.0.0
      *
-     * @param  string       $title        The toast title.
-     * @param  string|null  $description  Optional detail below the title.
+     * @param  string                $title        The title.
+     * @param  string|null           $description  The description.
+     * @param  array<string, mixed>  $options      The variant, id, icon and action ({@see ToastPayload::make()}).
      *
      * @return void
      */
-    public static function success( string $title, ?string $description = null ): void
+    public static function success( string $title, ?string $description = null, array $options = [] ): void
     {
-        self::push( 'success', $title, $description );
+        self::push( 'success', $title, $description, $options );
     }
 
     /**
@@ -58,14 +59,15 @@ final class Toasts
      *
      * @since 1.0.0
      *
-     * @param  string       $title        The toast title.
-     * @param  string|null  $description  Optional detail below the title.
+     * @param  string                $title        The title.
+     * @param  string|null           $description  The description.
+     * @param  array<string, mixed>  $options      The variant, id, icon and action.
      *
      * @return void
      */
-    public static function warning( string $title, ?string $description = null ): void
+    public static function warning( string $title, ?string $description = null, array $options = [] ): void
     {
-        self::push( 'warning', $title, $description );
+        self::push( 'warning', $title, $description, $options );
     }
 
     /**
@@ -73,51 +75,48 @@ final class Toasts
      *
      * @since 1.0.0
      *
-     * @param  string       $title        The toast title.
-     * @param  string|null  $description  Optional detail below the title.
+     * @param  string                $title        The title.
+     * @param  string|null           $description  The description.
+     * @param  array<string, mixed>  $options      The variant, id, icon and action.
      *
      * @return void
      */
-    public static function error( string $title, ?string $description = null ): void
+    public static function error( string $title, ?string $description = null, array $options = [] ): void
     {
-        self::push( 'error', $title, $description );
+        self::push( 'error', $title, $description, $options );
     }
 
     /**
-     * Queues a toast.
+     * Queues a toast for the next page.
      *
      * @since 1.0.0
      *
-     * @param  string       $color        `success`, `warning`, `error` or `info`.
-     * @param  string       $title        The toast title.
-     * @param  string|null  $description  Optional detail below the title.
+     * @param  string                $color        `success`, `warning`, `error` or `info`.
+     * @param  string                $title        The title.
+     * @param  string|null           $description  The description.
+     * @param  array<string, mixed>  $options      The variant, id, icon and action.
      *
      * @return void
      */
-    public static function push( string $color, string $title, ?string $description = null ): void
+    public static function push( string $color, string $title, ?string $description = null, array $options = [] ): void
     {
         if ( ! app()->bound( 'session' ) ) {
             return;
         }
 
-        $session = app( 'session' );
-        $toasts  = (array) $session->get( self::SESSION_KEY, [] );
-
-        $toasts[] = [
-            'title'       => $title,
-            'description' => $description,
-            'color'       => $color,
-        ];
+        $session  = app( 'session' );
+        $toasts   = (array) $session->get( self::SESSION_KEY, [] );
+        $toasts[] = ToastPayload::make( $color, $title, $description, $options );
 
         $session->flash( self::SESSION_KEY, $toasts );
     }
 
     /**
-     * The toasts queued for this request, removed from the session.
+     * Takes the queued toasts, so they are shown once.
      *
      * @since 1.0.0
      *
-     * @return array<int, array{title: string, description: string|null, color: string}>
+     * @return array<int, array<string, mixed>>
      */
     public static function pull(): array
     {
@@ -127,7 +126,7 @@ final class Toasts
 
         return array_values( array_filter(
             (array) app( 'session' )->pull( self::SESSION_KEY, [] ),
-            static fn ( mixed $toast ): bool => is_array( $toast ) && isset( $toast['title'], $toast['color'] ),
+            ToastPayload::isValid( ... ),
         ) );
     }
 }

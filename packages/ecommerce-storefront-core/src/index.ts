@@ -53,9 +53,4 @@ export type {
   RegistryEntry,
 } from './registry';
 
-export type {
-  StorefrontPageProps,
-  StorefrontToast,
-  EcommerceStorefrontSharedProps,
-  StorefrontRouteGroup,
-} from './types';
+export * from './types';
