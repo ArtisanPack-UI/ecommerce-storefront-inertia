@@ -52,11 +52,11 @@ function signedDownloadUrl( string $kind, DigitalDownload $download ): string
 }
 
 /**
- * A licence key on one of `$customer`'s orders.
+ * A license key on one of `$customer`'s orders.
  *
  * @param  array<string, mixed>  $attributes  Overrides.
  */
-function ownedLicence( ?Customer $customer, array $attributes = [] ): LicenseKey
+function ownedLicense( ?Customer $customer, array $attributes = [] ): LicenseKey
 {
     $order = placedOrder( [], $customer, [ makeProduct( 4900, [ 'name' => 'Photo app' ] ) ] );
 
@@ -106,18 +106,18 @@ it( 'explains expired and used-up entitlements instead of linking them', functio
         ->and( array_column( $items, 'linkUrl' ) )->toBe( [ null, null ] );
 } );
 
-it( 'lists licence keys with their activations and state', function (): void {
+it( 'lists license keys with their activations and state', function (): void {
     [ , $customer ] = shopper();
-    $licence        = ownedLicence( $customer, [ 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations_count' => 2, 'activations_limit' => 5 ] );
-    ownedLicence( $customer, [ 'is_revoked' => true, 'revoked_at' => now() ] );
-    ownedLicence( $customer, [ 'expires_at' => now()->subDay() ] );
-    ownedLicence( Customer::factory()->create() );
+    $license        = ownedLicense( $customer, [ 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations_count' => 2, 'activations_limit' => 5 ] );
+    ownedLicense( $customer, [ 'is_revoked' => true, 'revoked_at' => now() ] );
+    ownedLicense( $customer, [ 'expires_at' => now()->subDay() ] );
+    ownedLicense( Customer::factory()->create() );
 
-    $licences = accountPage( 'downloads' )['licences'];
+    $licenses = accountPage( 'downloads' )['licenses'];
 
-    expect( $licences['items'] )->toHaveCount( 3 )
-        ->and( array_column( $licences['items'], 'state' ) )->toBe( [ 'expired', 'revoked', 'active' ] )
-        ->and( $licences['items'][2] )->toMatchArray( [ 'id' => $licence->id, 'product' => 'Photo app', 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations' => 2, 'limit' => 5 ] );
+    expect( $licenses['items'] )->toHaveCount( 3 )
+        ->and( array_column( $licenses['items'], 'state' ) )->toBe( [ 'expired', 'revoked', 'active' ] )
+        ->and( $licenses['items'][2] )->toMatchArray( [ 'id' => $license->id, 'product' => 'Photo app', 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations' => 2, 'limit' => 5 ] );
 } );
 
 it( 'shows empty lists without a customer record', function (): void {
@@ -125,7 +125,7 @@ it( 'shows empty lists without a customer record', function (): void {
 
     expect( accountPage( 'downloads' ) )->toMatchArray( [
         'downloads' => [ 'items' => [], 'pagination' => null ],
-        'licences'  => [ 'items' => [], 'pagination' => null ],
+        'licenses'  => [ 'items' => [], 'pagination' => null ],
         'failed'    => false,
     ] );
 } );

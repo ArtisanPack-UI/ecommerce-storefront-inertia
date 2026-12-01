@@ -205,18 +205,18 @@ export interface StorefrontAccountDownload {
 }
 
 /**
- * Whether a licence key is usable.
+ * Whether a license key is usable.
  *
  * @since 1.0.0
  */
-export type StorefrontLicenceState = 'active' | 'expired' | 'revoked';
+export type StorefrontLicenseState = 'active' | 'expired' | 'revoked';
 
 /**
- * One licence key.
+ * One license key.
  *
  * @since 1.0.0
  */
-export interface StorefrontAccountLicence {
+export interface StorefrontAccountLicense {
   id: number;
   product: string;
   variant: string | null;
@@ -225,12 +225,12 @@ export interface StorefrontAccountLicence {
   /** Null for unlimited. */
   limit: number | null;
   expires: string | null;
-  state: StorefrontLicenceState;
+  state: StorefrontLicenseState;
 }
 
 /**
  * A paginated list on the downloads page. The pages use the `downloads` and
- * `licences` query keys.
+ * `licenses` query keys.
  *
  * @since 1.0.0
  */
@@ -246,7 +246,7 @@ export interface StorefrontAccountList<TItem> {
  */
 export interface AccountDownloadsProps extends AccountShellProps {
   downloads: StorefrontAccountList<StorefrontAccountDownload>;
-  licences: StorefrontAccountList<StorefrontAccountLicence>;
+  licenses: StorefrontAccountList<StorefrontAccountLicense>;
   failed: boolean;
   catalogUrl: string | null;
 }

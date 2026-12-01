@@ -170,14 +170,14 @@ describe( 'digital', function (): void {
                 ->where( 'form.props.unitPrice.formatted', '$15.00' ) );
     } );
 
-    it( 'uses the product\'s own download limits and licence notes', function (): void {
+    it( 'uses the product\'s own download limits and license notes', function (): void {
         $product = ( $this->makeDigital )( [ 'digital' => [ 'download_limit' => 0, 'download_expiry_days' => 0 ], 'licensing' => [ 'enabled' => true, 'activations_limit' => 3 ] ] );
 
         $this->get( '/shop/products/' . $product->slug )
             ->assertInertia( fn ( Assert $page ) => $page->where( 'form.props.notes', [
                 'Delivered digitally — nothing is shipped.',
                 'Download as often as you like.',
-                'Includes a licence key for 3 activations per copy.',
+                'Includes a license key for 3 activations per copy.',
             ] ) );
     } );
 
@@ -189,7 +189,7 @@ describe( 'digital', function (): void {
         expect( Cart::query()->sole()->items()->sole()->product_id )->toBe( $product->id );
     } );
 
-    it( 'requires a licence type when the product offers several, and puts it on the line', function (): void {
+    it( 'requires a license type when the product offers several, and puts it on the line', function (): void {
         $product = ( $this->makeDigital )( [ 'licensing' => [ 'types' => [ 'personal', 'team' ] ] ] );
 
         $this->get( '/shop/products/' . $product->slug )
@@ -198,14 +198,14 @@ describe( 'digital', function (): void {
                 ->where( 'form.props.licenseType', '' ) );
 
         $this->post( '/shop/products/' . $product->slug . '/cart', [ 'quantity' => 1 ] )
-            ->assertSessionHasErrors( [ 'license_type' => 'Choose a licence.' ] );
+            ->assertSessionHasErrors( [ 'license_type' => 'Choose a license.' ] );
 
         $this->post( '/shop/products/' . $product->slug . '/cart', [ 'quantity' => 1, 'license_type' => 'team' ] )->assertSessionHasNoErrors();
 
         expect( Cart::query()->sole()->items()->sole()->options )->toMatchArray( [ 'license_type' => 'team' ] );
     } );
 
-    it( 'preselects the only licence type and refuses an unknown one', function (): void {
+    it( 'preselects the only license type and refuses an unknown one', function (): void {
         $product = ( $this->makeDigital )( [ 'licensing' => [ 'types' => [ 'personal' ] ] ] );
 
         $this->get( '/shop/products/' . $product->slug )

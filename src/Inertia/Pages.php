@@ -159,7 +159,7 @@ final class Pages
     public const ACCOUNT_ADDRESSES = self::PREFIX . 'Account/Addresses';
 
     /**
-     * The shopper's downloads and licence keys.
+     * The shopper's downloads and license keys.
      *
      * @since 1.0.0
      *

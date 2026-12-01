@@ -2647,9 +2647,9 @@ The lookup form posts `email` and `order_number` to `findUrl`; validation errors
 | `AccountAddressesProps` | The address book's props. Errors come back keyed by field (`city`, `label`). |
 | `StorefrontDownloadState` | Whether a file can be downloaded now. |
 | `StorefrontAccountDownload` | One downloadable file. |
-| `StorefrontLicenceState` | Whether a license key is usable. |
-| `StorefrontAccountLicence` | One license key. |
-| `StorefrontAccountList` | A paginated list on the downloads page. The pages use the `downloads` and `licences` query keys. |
+| `StorefrontLicenseState` | Whether a license key is usable. |
+| `StorefrontAccountLicense` | One license key. |
+| `StorefrontAccountList` | A paginated list on the downloads page. The pages use the `downloads` and `licenses` query keys. |
 | `AccountDownloadsProps` | The downloads page's props. |
 | `StorefrontAccountProfile` | The profile form's values. |
 | `StorefrontNotificationCategory` | A notification category's label; `locked` ones are always sent. |
@@ -2788,9 +2788,9 @@ interface StorefrontAccountDownload {
   linkUrl: string | null;
 }
 
-type StorefrontLicenceState = 'active' | 'expired' | 'revoked';
+type StorefrontLicenseState = 'active' | 'expired' | 'revoked';
 
-interface StorefrontAccountLicence {
+interface StorefrontAccountLicense {
   id: number;
   product: string;
   variant: string | null;
@@ -2799,7 +2799,7 @@ interface StorefrontAccountLicence {
   // Null for unlimited.
   limit: number | null;
   expires: string | null;
-  state: StorefrontLicenceState;
+  state: StorefrontLicenseState;
 }
 
 interface StorefrontAccountList<TItem> {
@@ -2809,7 +2809,7 @@ interface StorefrontAccountList<TItem> {
 
 interface AccountDownloadsProps extends AccountShellProps {
   downloads: StorefrontAccountList<StorefrontAccountDownload>;
-  licences: StorefrontAccountList<StorefrontAccountLicence>;
+  licenses: StorefrontAccountList<StorefrontAccountLicense>;
   failed: boolean;
   catalogUrl: string | null;
 }
@@ -2867,7 +2867,7 @@ type AccountOrderPageProps = StorefrontPageProps<
 >;
 ```
 
-The order history filters with `?status=` and pages with `?page=`. The downloads page pages its two lists with the `downloads` and `licences` query keys. Address-book errors come back keyed by field (`city`, `label`). The profile form must send all four of its fields. The claim form posts `order_number` and `postal_code`.
+The order history filters with `?status=` and pages with `?page=`. The downloads page pages its two lists with the `downloads` and `licenses` query keys. Address-book errors come back keyed by field (`city`, `label`). The profile form must send all four of its fields. The claim form posts `order_number` and `postal_code`.
 
 ### Visual-editor blocks
 

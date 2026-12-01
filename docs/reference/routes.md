@@ -201,7 +201,7 @@ Every account route needs a signed-in user (`auth` in `account.middleware`). Acc
 - `orders.buy-again` adds the order's lines that can still be bought, skipping free gifts. Lines the engine refuses are named in a warning toast; when none can be added, it shows an error toast.
 - `addresses.store` and `addresses.update` take the address form's fields, `label` (up to 120 characters), `is_default_shipping` and `is_default_billing`. Errors are keyed by field (`city`, `label`); the engine's other errors go in one error toast. A shopper whose email isn't verified can't create the customer record an address needs, and is told so.
 - `addresses.default` takes `type`: `shipping` or `billing`.
-- `downloads` pages its files with `?downloads=` and its license keys with `?licences=`, 20 a page.
+- `downloads` pages its files with `?downloads=` and its license keys with `?licenses=`, 20 a page.
 - `downloads.link` signs a link that lasts 10 minutes (240 minutes for a streaming-only file, on the stream route), and sends the browser there. An expired or used-up download goes back with a warning toast.
 - `downloads.file` and `downloads.stream` need a valid temporary signature. An unavailable file sends `downloads.file` back to the downloads page with a warning toast; `downloads.stream` answers the engine's status code.
 - `profile.update` must send all four fields, `first_name`, `last_name`, `phone` and `accepts_marketing`, even when empty. Turning `accepts_marketing` off also turns marketing off on every notification channel.

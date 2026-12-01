@@ -98,7 +98,7 @@ The shopper's first address becomes the default for both. Errors come back keyed
 
 ## Downloads and license keys
 
-The downloads page lists each file the shopper may download, with its version, downloads left, expiry and order, and a download button (or a play button for a streaming-only file), or an "Expired" or "No downloads left" state. License keys follow, with their product, state and activations. Both lists page separately (`?downloads=` and `?licences=`).
+The downloads page lists each file the shopper may download, with its version, downloads left, expiry and order, and a download button (or a play button for a streaming-only file), or an "Expired" or "No downloads left" state. License keys follow, with their product, state and activations. Both lists page separately (`?downloads=` and `?licenses=`).
 
 The file routes are plain responses, not Inertia pages, and only accept temporary signed links, so a cross-site request or a link prefetcher can't spend a download:
 
