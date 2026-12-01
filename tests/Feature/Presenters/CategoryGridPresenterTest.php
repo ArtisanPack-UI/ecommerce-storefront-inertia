@@ -7,7 +7,6 @@ use ArtisanPackUI\Ecommerce\Models\Product;
 use ArtisanPackUI\Ecommerce\Models\ProductCategory;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\CategoryGridPresenter;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 
 beforeEach( function (): void {
     $this->kitchen = ProductCategory::factory()->create( [ 'name' => 'Kitchen', 'slug' => 'kitchen', 'position' => 0 ] );
@@ -15,10 +14,6 @@ beforeEach( function (): void {
     $this->garden  = ProductCategory::factory()->create( [ 'name' => 'Garden', 'slug' => 'garden', 'position' => 1 ] );
 
     CategoryTree::flush();
-
-    // The category page is ported later; a stand-in gives tiles their link.
-    Route::get( 'shop/category/{path}', static fn (): string => 'category' )->where( 'path', '.*' )->name( 'artisanpack.ecommerce.storefront.category' );
-    app( 'router' )->getRoutes()->refreshNameLookups();
 } );
 
 /**

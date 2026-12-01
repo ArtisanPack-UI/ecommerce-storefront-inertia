@@ -50,6 +50,33 @@ final class Pages
     public const CATALOG_INDEX = self::PREFIX . 'Catalog/Index';
 
     /**
+     * A category page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CATALOG_CATEGORY_SHOW = self::PREFIX . 'Catalog/CategoryShow';
+
+    /**
+     * A tag page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CATALOG_TAG_SHOW = self::PREFIX . 'Catalog/TagShow';
+
+    /**
+     * The search page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const SEARCH_INDEX = self::PREFIX . 'Search/Index';
+
+    /**
      * Whether a page name belongs to the storefront.
      *
      * @since 1.0.0

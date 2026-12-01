@@ -69,6 +69,8 @@ Filters fired with `applyFilters()` from `artisanpack-ui/hooks`. They keep the L
 | `ap.ecommerceStorefrontInertia.address.regions` | `array $regions` | `array` | Regions per country: `[ 'US' => [ 'CA' => 'California', … ] ]`. |
 | `ap.ecommerceStorefrontInertia.address.postcodePatterns` | `array $patterns` | `array` | Postcode regexes per country; a country with one requires a postcode. |
 | `ap.ecommerceStorefrontInertia.address.postcodeExamples` | `array $examples` | `array` | Example postcodes per country, for the "For example: …" hint. |
+| `ap.ecommerceStorefrontInertia.catalog.sorts` | `array $sorts` | `array` | The listing's sort options, key => label. Keys must be engine sorts (`CatalogQuery::SORTS`); `relevance` is offered on the search page only. |
+| `ap.ecommerceStorefrontInertia.catalog.filters` | `array $filters`, `array $context` | `array` | The listing's filter groups, key => definition; `$context` holds the `category`, `tag` and `featured` scope (and `search`, the term, on the search page). Unset a core key (`category`, `tag`, `price`, `attributes`, `in_stock`, `on_sale`, `rating`) to remove it, restrict the attribute groups with `attributes.only`, or add a group: `[ 'type' => 'options'\|'toggle', 'label', 'options' => value => label, 'apply' => fn ( CatalogQuery $query, array\|bool $value ) ]`, read from `f[{key}]`. Custom groups are left off the search page. |
 
 ### Client hooks
 
@@ -95,6 +97,12 @@ Every storefront route sits under `storefront.route_prefix`, is named under `sto
 | GET | `/shop` | `artisanpack.ecommerce.storefront.catalog` | `EcommerceStorefront/Catalog/Index` |
 | POST | `/shop/currency` | `artisanpack.ecommerce.storefront.currency` | Switches the shopper's currency (`currency`), re-pricing the cart (`ecommerce.cart.mutate` limiter), and goes back with a toast. |
 | GET | `/shop/address-format?country=US` | `artisanpack.ecommerce.storefront.address-format` | JSON: a country's address format (`StorefrontAddressFormat`), for the address form. |
+| GET | `/shop/category/{path}` | `artisanpack.ecommerce.storefront.category` | `EcommerceStorefront/Catalog/CategoryShow`. `{path}` is the slug chain (`clothing/shirts`); another chain ending in a known slug redirects (301) to the canonical one, keeping the query string; an unknown slug is a 404. |
+| GET | `/shop/tag/{tag}` | `artisanpack.ecommerce.storefront.tag` | `EcommerceStorefront/Catalog/TagShow`; an unknown slug is a 404. |
+| GET | `/shop/search?q=` | `artisanpack.ecommerce.storefront.search` | `EcommerceStorefront/Search/Index`, sent with `X-Robots-Tag: noindex, follow`. Each search counts against the engine's `ecommerce.catalog.read` limit. |
+| GET | `/shop/search/suggest?q=` | `artisanpack.ecommerce.storefront.search.suggest` | JSON: the header search box's suggestions (`StorefrontHeaderSearchResults`); counts against `ecommerce.catalog.read`. |
+
+The catalog, category, tag and search pages read the listing from the query string: `sort`, `per_page`, `page`, `category`, `tag`, `price_min`, `price_max`, `price_currency`, `attr[{key}][]`, `in_stock`, `on_sale`, `rating` and `f[{key}]` (plus `q` on search). Malformed values fall back to the defaults instead of failing.
 
 ## Middleware
 
@@ -119,7 +127,7 @@ All under `ArtisanPackUI\EcommerceStorefrontInertia`.
 | Class | Use |
 |---|---|
 | `EcommerceStorefrontInertiaServiceProvider` | `VERSION`, `PACKAGE_NAME`, `CONFIG_KEY`, `VIEW_NAMESPACE`, `LANG_NAMESPACE`, `satelliteDescriptor()` |
-| `Inertia\Pages` | Page name constants (`PREFIX`, `CATALOG_INDEX`) and `isStorefrontPage( $name )` |
+| `Inertia\Pages` | Page name constants (`PREFIX`, `CATALOG_INDEX`, `CATALOG_CATEGORY_SHOW`, `CATALOG_TAG_SHOW`, `SEARCH_INDEX`) and `isStorefrontPage( $name )` |
 | `Support\StorefrontRoutes` | `STOREFRONT`, `ACCOUNT`, `prefix( $group )`, `name( $name, $group )`, `has( $name, $group )`, `url( $name, $parameters, $absolute, $group )`, `pathPrefix( $group )`, `middleware( $group )` |
 | `Support\SharedProps` | `KEY`, `FILTER`, `resolve( $request )` |
 | `Inertia\Presenters\LayoutPresenter` | `present( $user )`: the layout keys of the shared prop; `headerActions()`, `account( $user )`, `auth()` |
@@ -135,6 +143,13 @@ All under `ArtisanPackUI\EcommerceStorefrontInertia`.
 | `Inertia\Presenters\AddressPresenter` | `present( $address, $showPhone )` |
 | `Inertia\Presenters\AddressFormPresenter` | `present( $country, $withName, $requireName )`, `fields()`, `format( $country )`, `FIELDS` |
 | `Inertia\Presenters\PriceRangePresenter` | `present( $min, $max, $currency, $step, $from, $to )` |
+| `Inertia\Presenters\Catalog\CatalogListing` | `new CatalogListing( $scope, $query )`: a product listing narrowed by `category`, `tag`, `featured` or `ids` (and `heading`, `filterable`), read from a query string; `props()`, `state()`, `pagination( $paginator )`, `MAX_ATTRIBUTE_FILTERS`, `MAX_ATTRIBUTE_VALUES` |
+| `Inertia\Presenters\Catalog\SearchListing` | The search page's listing: `new SearchListing( $scope, $query )`, `props()`, `state()`, `normalizeTerm( $term )`, `MAX_TERM_LENGTH`, `MAX_RESULTS` |
+| `Inertia\Presenters\Catalog\CatalogPagePresenter` | `catalog()`, `category( $category )`, `tag( $tag )`: the pages' headers and breadcrumbs |
+| `Inertia\Presenters\Catalog\ProductGridPresenter` | `present( $options )`: a fixed product grid for blocks (`source`, `category`, `tag`, `ids`, `sort`, `limit`, `columns`, `showPrice`, `showRating`, `showAddToCart`, `heading`); `SOURCES`, `SORTS`, `MAX_LIMIT` |
+| `Inertia\Presenters\Catalog\HeaderSearchPresenter` | `present( $term )`: the header search suggestions; `highlight( $text, $term )`, `MIN_LENGTH`, `LIMIT` |
+| `Support\SafeHtml` | `clean( $html )`: rich text (category descriptions) through `kses()` with the storefront's allow list |
+| `Support\DisplayData` | `for( $product )`: a copy of a product with its display relations loaded |
 | `Support\StorefrontNavigation` | `header()`, `footer()`, `mark( $name )` |
 | `Support\StorefrontCart` | The shopper's cart (scoped): `current( $create )`, `remember()`, `refresh()`, `count()`, `customer()`, `subject()`, `currency()`, `rememberCurrency( $code )` |
 | `Support\StorefrontContext` | The page being rendered and its product, category, tag or order (scoped) |
@@ -225,6 +240,12 @@ From `@artisanpack-ui/ecommerce-storefront-core`.
 | `StorefrontSwatchOption`, `StorefrontChoiceCardOption`, `StorefrontSelectOption` | Choice options |
 | `StorefrontAddress`, `StorefrontAddressForm`, `StorefrontAddressFormat`, `StorefrontAddressFormField`, `StorefrontAddressFieldName`, `StorefrontAddressValues` | Addresses and the address form |
 | `StorefrontPriceRange` | The price filter |
+| `StorefrontCatalogListing`, `StorefrontSearchListing`, `StorefrontListingState`, `StorefrontListingOption`, `StorefrontPagination`, `StorefrontSearchEmptyState` | A product listing and the search page's |
+| `StorefrontFilterGroup`, `StorefrontChoiceFilterGroup`, `StorefrontOptionsFilterGroup`, `StorefrontToggleFilterGroup`, `StorefrontPriceFilterGroup`, `StorefrontFilterOption`, `StorefrontActiveFilter` | The listing's filters |
+| `StorefrontCatalogHeader`, `StorefrontCategoryHeader`, `StorefrontTagHeader`, `StorefrontSubcategory`, `StorefrontBreadcrumb` | The catalog, category and tag pages' headers |
+| `StorefrontProductGrid` | A product grid block |
+| `StorefrontHeaderSearchResults`, `StorefrontSearchProductSuggestion`, `StorefrontSearchCategorySuggestion`, `StorefrontHighlightPart` | The header search box's suggestions |
+| `CatalogIndexPageProps`, `CatalogCategoryShowPageProps`, `CatalogTagShowPageProps`, `SearchIndexPageProps` | The catalog, category, tag and search pages' props |
 | `StorefrontCurrencySwitcher`, `StorefrontCurrencyItem` | The currency switcher |
 | `StorefrontEmptyStateProps`, `StorefrontQuantityProps`, `StorefrontRatingInputProps`, `StorefrontSearchBoxProps`, `StorefrontSkeletonProps`, `StorefrontFieldProps`, `StorefrontFieldControl` | The options of the components with no server data |
 

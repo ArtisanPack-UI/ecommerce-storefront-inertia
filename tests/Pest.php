@@ -184,3 +184,86 @@ if ( ! function_exists( 'shopper' ) ) {
         return [ $user, $record ];
     }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Catalog, category, tag and search pages (#4)
+|--------------------------------------------------------------------------
+*/
+
+if ( ! function_exists( 'storefrontPage' ) ) {
+    /**
+     * Visits a storefront route and returns the Inertia page's props.
+     *
+     * @since 1.0.0
+     *
+     * @param  string                $name        The route name after the prefix, e.g. `catalog`.
+     * @param  array<string, mixed>  $query       The query string.
+     * @param  array<string, mixed>  $parameters  The route parameters.
+     *
+     * @return array<string, mixed>
+     */
+    function storefrontPage( string $name, array $query = [], array $parameters = [] ): array
+    {
+        $url = ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes::url( $name, $parameters, false );
+
+        return test()->get( $url . ( [] === $query ? '' : '?' . http_build_query( $query ) ) )
+            ->assertOk()
+            ->viewData( 'page' )['props'];
+    }
+}
+
+if ( ! function_exists( 'catalogListing' ) ) {
+    /**
+     * The catalog page's `listing` prop for a query string.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>  $query  The query string.
+     *
+     * @return array<string, mixed>
+     */
+    function catalogListing( array $query = [] ): array
+    {
+        return storefrontPage( 'catalog', $query )['listing'];
+    }
+}
+
+if ( ! function_exists( 'listedNames' ) ) {
+    /**
+     * The product names a listing shows, in order.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>  $listing  A `listing` prop.
+     *
+     * @return array<int, string>
+     */
+    function listedNames( array $listing ): array
+    {
+        return array_column( $listing['products'], 'name' );
+    }
+}
+
+if ( ! function_exists( 'filterGroup' ) ) {
+    /**
+     * One filter group of a listing, by key.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>  $listing  A `listing` prop.
+     * @param  string                $key      The group key, e.g. `attr.colour`.
+     *
+     * @return array<string, mixed>|null
+     */
+    function filterGroup( array $listing, string $key ): ?array
+    {
+        foreach ( $listing['groups'] as $group ) {
+            if ( $key === $group['key'] ) {
+                return $group;
+            }
+        }
+
+        return null;
+    }
+}

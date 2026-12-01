@@ -15,6 +15,8 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia;
 
+use ArtisanPackUI\Ecommerce\Models\Product as ProductModel;
+use ArtisanPackUI\Ecommerce\Registries\ProductTypeRegistry;
 use ArtisanPackUI\Ecommerce\Registries\SatelliteRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Console\Commands\InstallCommand;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware\HandleStorefrontInertiaRequests;
@@ -22,6 +24,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCache;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -131,6 +134,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->registerCommands();
         $this->registerRoutes();
         $this->registerCacheInvalidation();
+        $this->registerListingFilter();
     }
 
     /**
@@ -290,5 +294,23 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
     protected function registerCacheInvalidation(): void
     {
         StorefrontCache::boot();
+    }
+
+    /**
+     * Leaves products whose type package is uninstalled out of every
+     * catalog listing (`ap.ecommerce.product.listQuery`), since their pages
+     * 404. Covers the catalog, product grids, and database search.
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerListingFilter(): void
+    {
+        addFilter( 'ap.ecommerce.product.listQuery', static function ( mixed $query ): mixed {
+            return $query instanceof Builder
+                ? $query->whereIn( ( new ProductModel() )->qualifyColumn( 'type' ), app( ProductTypeRegistry::class )->keys() )
+                : $query;
+        } );
     }
 }
