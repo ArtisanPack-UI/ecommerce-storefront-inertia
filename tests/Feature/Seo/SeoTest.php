@@ -265,6 +265,20 @@ it( 'keeps the shopper\'s own pages out of search engines', function ( string $r
     'addresses' => [ 'artisanpack.ecommerce.account.addresses', 'EcommerceStorefront/Account/Addresses', true ],
 ] );
 
+it( 'keeps the checkout out of search engines', function (): void {
+    checkoutCart();
+    keepCheckoutSession();
+
+    $this->get( route( 'artisanpack.ecommerce.storefront.checkout' ) )
+        ->assertOk()
+        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia>', false )
+        ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
+        ->assertDontSee( 'og:title', false )
+        ->assertInertia( fn ( Assert $page ) => $page
+            ->component( 'EcommerceStorefront/Checkout/Index' )
+            ->where( 'ecommerceStorefront.seo.robots', StorefrontSeo::NOINDEX ) );
+} );
+
 it( 'keeps an order confirmation and a signed order view out of search engines', function (): void {
     [, $customer ] = shopper();
     $order         = placedOrder( [], $customer );
