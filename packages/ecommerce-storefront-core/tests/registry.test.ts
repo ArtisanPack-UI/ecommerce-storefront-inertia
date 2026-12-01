@@ -44,7 +44,16 @@ describe('createRegistries', () => {
   it('hands out one empty registry per extension point', () => {
     const registries = createRegistries<string>();
 
-    expect(Object.keys(registries)).toEqual(['productForms', 'paymentDrivers']);
+    expect(Object.keys(registries)).toEqual([
+      'productForms',
+      'paymentDrivers',
+      'headerActions',
+      'productCardActions',
+      'addToCartActions',
+      'productSections',
+      'cartSections',
+      'checkoutSteps',
+    ]);
     expect(registries.productForms.all()).toEqual([]);
     expect(registries.paymentDrivers.all()).toEqual([]);
   });

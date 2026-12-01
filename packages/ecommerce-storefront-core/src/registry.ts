@@ -3,7 +3,8 @@
  *
  * The Livewire storefront lets satellites add product purchase forms and
  * checkout payment drivers by registering Livewire components in PHP
- * registries (`ProductFormRegistry`, `PaymentDriverRegistry`). The React
+ * registries (`ProductFormRegistry`, `PaymentDriverRegistry`), and header
+ * and product card actions through filters. The React
  * and Vue storefronts render components from these client-side
  * counterparts instead: a satellite registers its React or Vue component
  * under the same key its PHP side uses, and the server's props say which
@@ -77,6 +78,44 @@ export interface EcommerceStorefrontRegistries<TComponent> {
    * config names (`PaymentDriverRegistry` in PHP).
    */
   paymentDrivers: ClientRegistry<TComponent>;
+  /**
+   * The header's action slots, keyed by the `component` the server names
+   * (`ap.ecommerceStorefrontInertia.header.actions`): `currency`, `account`
+   * and `cart` are built in; a satellite adds its own (a wishlist).
+   */
+  headerActions: ClientRegistry<TComponent>;
+  /**
+   * Product card actions (on the image), keyed by the keys a card's
+   * `actions` names (`ap.ecommerceStorefrontInertia.catalog.productCard`).
+   * Each gets the card.
+   */
+  productCardActions: ClientRegistry<TComponent>;
+  /**
+   * Extra buttons beside a product page's "Add to cart" (a wishlist
+   * button), keyed by the keys a form's `actions` names
+   * (`ap.ecommerceStorefrontInertia.product.addToCartActions`). Each gets
+   * the form's props.
+   */
+  addToCartActions: ClientRegistry<TComponent>;
+  /**
+   * Product page sections and notices, keyed by the `component` a section
+   * or the sold-out notice names (`ap.ecommerceStorefrontInertia.product.sections`,
+   * `product.soldOut`): `reviews`, `related-products` and `sold-out` are
+   * built in. Each gets its `props`.
+   */
+  productSections: ClientRegistry<TComponent>;
+  /**
+   * Cart page sections, keyed by the `component` a section names
+   * (`ap.ecommerceStorefrontInertia.cart.sections`): `related-products`
+   * (the cart's cross-sells) is built in. Each gets its `props`.
+   */
+  cartSections: ClientRegistry<TComponent>;
+  /**
+   * Checkout steps a satellite adds, keyed by the `component` a step names
+   * (`ap.ecommerceStorefrontInertia.checkout.steps`). Each gets the step;
+   * once the shopper has done it, it posts to the step's `completeUrl`.
+   */
+  checkoutSteps: ClientRegistry<TComponent>;
 }
 
 /**
@@ -152,5 +191,11 @@ export function createRegistries<TComponent>(): EcommerceStorefrontRegistries<TC
   return {
     productForms: createClientRegistry<TComponent>(),
     paymentDrivers: createClientRegistry<TComponent>(),
+    headerActions: createClientRegistry<TComponent>(),
+    productCardActions: createClientRegistry<TComponent>(),
+    addToCartActions: createClientRegistry<TComponent>(),
+    productSections: createClientRegistry<TComponent>(),
+    cartSections: createClientRegistry<TComponent>(),
+    checkoutSteps: createClientRegistry<TComponent>(),
   };
 }

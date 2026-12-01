@@ -50,6 +50,142 @@ final class Pages
     public const CATALOG_INDEX = self::PREFIX . 'Catalog/Index';
 
     /**
+     * A category page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CATALOG_CATEGORY_SHOW = self::PREFIX . 'Catalog/CategoryShow';
+
+    /**
+     * A tag page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CATALOG_TAG_SHOW = self::PREFIX . 'Catalog/TagShow';
+
+    /**
+     * The search page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const SEARCH_INDEX = self::PREFIX . 'Search/Index';
+
+    /**
+     * A product's page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const PRODUCT_SHOW = self::PREFIX . 'Product/Show';
+
+    /**
+     * The cart page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CART_INDEX = self::PREFIX . 'Cart/Index';
+
+    /**
+     * The checkout (both layouts).
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CHECKOUT_INDEX = self::PREFIX . 'Checkout/Index';
+
+    /**
+     * The order confirmation page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ORDER_CONFIRMATION = self::PREFIX . 'Order/Confirmation';
+
+    /**
+     * The guest order lookup.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ORDER_LOOKUP = self::PREFIX . 'Order/Lookup';
+
+    /**
+     * One order's details: the account order page, and the guest order
+     * view a signed link opens (read-only).
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_ORDER_SHOW = self::PREFIX . 'Account/OrderShow';
+
+    /**
+     * The account dashboard.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_DASHBOARD = self::PREFIX . 'Account/Dashboard';
+
+    /**
+     * The shopper's order history.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_ORDERS = self::PREFIX . 'Account/Orders';
+
+    /**
+     * The shopper's address book.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_ADDRESSES = self::PREFIX . 'Account/Addresses';
+
+    /**
+     * The shopper's downloads and license keys.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_DOWNLOADS = self::PREFIX . 'Account/Downloads';
+
+    /**
+     * The shopper's profile and notification preferences.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_PROFILE = self::PREFIX . 'Account/Profile';
+
+    /**
+     * Claiming guest orders.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_CLAIM = self::PREFIX . 'Account/Claim';
+
+    /**
      * Whether a page name belongs to the storefront.
      *
      * @since 1.0.0
