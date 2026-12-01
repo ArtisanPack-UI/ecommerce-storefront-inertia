@@ -87,6 +87,10 @@ it( 'shows an out-of-stock product with a disabled button and the sold-out notic
 } );
 
 it( 'leaves its own sold-out notice out while the form offers the signup, unless a filter replaces it', function (): void {
+    if ( ! engineHasBackInStock() ) {
+        $this->markTestSkipped( 'Needs engine 1.4 (BackInStockService).' );
+    }
+
     $product = makeProduct( 2500 );
     setStock( $product, 0 );
 

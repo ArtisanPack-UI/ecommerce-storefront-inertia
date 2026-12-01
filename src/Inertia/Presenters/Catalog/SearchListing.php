@@ -284,13 +284,15 @@ class SearchListing extends CatalogListing
         $result = $this->result();
 
         // No page links past the deepest page a shopper can reach.
-        return new LengthAwarePaginator(
+        $paginator = new LengthAwarePaginator(
             $result?->items ?? new Collection(),
             min( $result?->total ?? 0, self::MAX_RESULTS ),
             $this->perPage,
             $this->currentPage(),
             [ 'path' => $this->baseUrl(), 'pageName' => 'page' ],
-        )->appends( $this->state() );
+        );
+
+        return $paginator->appends( $this->state() );
     }
 
     /**
