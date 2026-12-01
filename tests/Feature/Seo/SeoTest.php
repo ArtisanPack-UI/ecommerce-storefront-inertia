@@ -9,6 +9,7 @@ use ArtisanPackUI\Ecommerce\Models\ProductPrice;
 use ArtisanPackUI\Ecommerce\Models\ProductTag;
 use ArtisanPackUI\Ecommerce\Models\ProductVariant;
 use ArtisanPackUI\Ecommerce\Pricing\PriceDisplayResolver;
+use ArtisanPackUI\Ecommerce\Support\OrderViewToken;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\PrivatePages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo;
@@ -240,6 +241,46 @@ it( 'keeps a private page private on an Inertia visit too', function (): void {
         ->assertHeader( 'X-Inertia', 'true' )
         ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
         ->assertJsonPath( 'props.ecommerceStorefront.seo.robots', StorefrontSeo::NOINDEX );
+} );
+
+it( 'keeps the shopper\'s own pages out of search engines', function ( string $route, string $component, bool $auth ): void {
+    if ( $auth ) {
+        shopper();
+    }
+
+    $this->get( route( $route ) )
+        ->assertOk()
+        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia>', false )
+        ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
+        ->assertHeader( 'Referrer-Policy', 'same-origin' )
+        ->assertDontSee( 'og:title', false )
+        ->assertInertia( fn ( Assert $page ) => $page
+            ->component( $component )
+            ->where( 'ecommerceStorefront.seo.robots', StorefrontSeo::NOINDEX ) );
+} )->with( [
+    'cart'      => [ 'artisanpack.ecommerce.storefront.cart', 'EcommerceStorefront/Cart/Index', false ],
+    'lookup'    => [ 'artisanpack.ecommerce.storefront.lookup', 'EcommerceStorefront/Order/Lookup', false ],
+    'account'   => [ 'artisanpack.ecommerce.account.dashboard', 'EcommerceStorefront/Account/Dashboard', true ],
+    'orders'    => [ 'artisanpack.ecommerce.account.orders.index', 'EcommerceStorefront/Account/Orders', true ],
+    'addresses' => [ 'artisanpack.ecommerce.account.addresses', 'EcommerceStorefront/Account/Addresses', true ],
+] );
+
+it( 'keeps an order confirmation and a signed order view out of search engines', function (): void {
+    [, $customer ] = shopper();
+    $order         = placedOrder( [], $customer );
+
+    $this->get( route( 'artisanpack.ecommerce.storefront.confirmation', [ 'order' => $order->id ] ) )
+        ->assertOk()
+        ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
+        ->assertInertia( fn ( Assert $page ) => $page->where( 'ecommerceStorefront.seo.robots', StorefrontSeo::NOINDEX ) );
+
+    $token = OrderViewToken::for( $order );
+
+    $this->get( route( 'artisanpack.ecommerce.storefront.order-view', [ 'token' => $token ] ) )
+        ->assertOk()
+        ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
+        ->assertHeader( 'Referrer-Policy', 'same-origin' )
+        ->assertInertia( fn ( Assert $page ) => $page->where( 'ecommerceStorefront.seo.robots', StorefrontSeo::NOINDEX ) );
 } );
 
 it( 'marks any response private', function (): void {
