@@ -47,8 +47,6 @@ final class SafeHtml
      * The htmLawed configuration.
      *
      * @since 1.0.0
-     * @since 2.0.0 Removes custom elements, `<template>`, `<slot>`, `class`
-     *              and Alpine/Livewire directives, and limits URL schemes.
      *
      * @var array<string, mixed>
      */
@@ -89,7 +87,7 @@ final class SafeHtml
      * directives and `is`, removes the `opener` link type and adds
      * `noopener` to targeted links.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  string  $element  The element name.
      * @param  array<string, string>|int  $attributes  The filtered attributes, or `0` for a closing tag.

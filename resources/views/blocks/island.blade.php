@@ -4,7 +4,8 @@
     The element carries the block's name, clamped attributes and props as
     JSON; the React or Vue storefront hydrates it with the component it
     registered for the name (`data-ec-block-interactive` marks the blocks
-    that take input: add to cart, cart contents, checkout steps). Until
+    that take input: add to cart, cart contents, checkout steps, product
+    grid, single product, product catalog and product reviews). Until
     then, and in the editor canvas, which runs no storefront code, the
     plain-HTML fallback shows. In an editor preview that fell back to the
     newest product, a sample notice sits above it.

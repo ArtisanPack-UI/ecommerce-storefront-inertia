@@ -259,7 +259,6 @@ final class ProductImages
      * refused.
      *
      * @since 1.0.0
-     * @since 2.0.0 Accepts root-relative paths.
      *
      * @param  mixed  $url  Candidate.
      *
@@ -282,7 +281,7 @@ final class ProductImages
      * A `srcset` whose every candidate is a {@see self::safeUrl()} URL with an optional
      * `480w` or `2x` descriptor, or null (the image keeps its `src` alone).
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  mixed  $srcset  The srcset.
      *

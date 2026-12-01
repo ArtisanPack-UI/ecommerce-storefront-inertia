@@ -100,7 +100,7 @@ final class OrderAccess
      * email (the engine links or makes the record under it). Lowercased and
      * trimmed, as the engine stores order emails.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  Authenticatable|null  $user      The signed-in user.
      * @param  Customer|null         $customer  The user's customer record, if any.
@@ -150,7 +150,7 @@ final class OrderAccess
     /**
      * `$email` lowercased and trimmed, or null when it isn't a non-empty string.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  mixed  $email  The email.
      *

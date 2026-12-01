@@ -30,7 +30,7 @@ afterEach( function (): void {
  */
 function jsonLd( TestResponse $response ): array
 {
-    preg_match_all( '#<script type="application/ld\+json" inertia>(.*?)</script>#s', (string) $response->getContent(), $matches );
+    preg_match_all( '#<script type="application/ld\+json" inertia data-inertia>(.*?)</script>#s', (string) $response->getContent(), $matches );
 
     return array_map( static fn ( string $json ): array => json_decode( $json, true, flags: JSON_THROW_ON_ERROR ), $matches[1] );
 }
@@ -60,11 +60,11 @@ it( 'describes a product page: title, description, canonical, and social tags', 
 
     $this->get( route( 'artisanpack.ecommerce.storefront.product', [ 'product' => 'linen-shirt', 'variant' => 4, 'utm_source' => 'x' ] ) )
         ->assertOk()
-        ->assertSee( '<title inertia>Linen shirt · ' . config( 'app.name' ) . '</title>', false )
-        ->assertSee( '<meta name="description" content="A breezy shirt." inertia>', false )
-        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.product', [ 'product' => 'linen-shirt' ] ) . '" inertia>', false )
-        ->assertSee( '<meta property="og:type" content="product" inertia>', false )
-        ->assertSee( '<meta property="og:title" content="Linen shirt" inertia>', false )
+        ->assertSee( '<title inertia data-inertia>Linen shirt · ' . config( 'app.name' ) . '</title>', false )
+        ->assertSee( '<meta name="description" content="A breezy shirt." inertia data-inertia>', false )
+        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.product', [ 'product' => 'linen-shirt' ] ) . '" inertia data-inertia>', false )
+        ->assertSee( '<meta property="og:type" content="product" inertia data-inertia>', false )
+        ->assertSee( '<meta property="og:title" content="Linen shirt" inertia data-inertia>', false )
         ->assertDontSee( '<meta name="robots"', false );
 } );
 
@@ -168,17 +168,17 @@ it( 'describes a category page with its own description and page number', functi
     $url = route( 'artisanpack.ecommerce.storefront.category', [ 'path' => 'kitchen' ] );
 
     $this->get( $url . '?sort=price&in_stock=1&page=2' )
-        ->assertSee( '<title inertia>Kitchen – Page 2', false )
-        ->assertSee( '<meta name="description" content="Pots, pans, and kettles." inertia>', false )
-        ->assertSee( '<link rel="canonical" href="' . $url . '?page=2" inertia>', false );
+        ->assertSee( '<title inertia data-inertia>Kitchen – Page 2', false )
+        ->assertSee( '<meta name="description" content="Pots, pans, and kettles." inertia data-inertia>', false )
+        ->assertSee( '<link rel="canonical" href="' . $url . '?page=2" inertia data-inertia>', false );
 
-    $this->get( $url . '?page=1&sort=name' )->assertSee( '<link rel="canonical" href="' . $url . '" inertia>', false );
+    $this->get( $url . '?page=1&sort=name' )->assertSee( '<link rel="canonical" href="' . $url . '" inertia data-inertia>', false );
 } );
 
 it( 'drops an unknown category filter from the catalog\'s canonical URL', function (): void {
     $url = route( 'artisanpack.ecommerce.storefront.catalog' );
 
-    $this->get( $url . '?category=nope' )->assertSee( '<link rel="canonical" href="' . $url . '" inertia>', false );
+    $this->get( $url . '?category=nope' )->assertSee( '<link rel="canonical" href="' . $url . '" inertia data-inertia>', false );
 } );
 
 it( 'points a category filter\'s canonical URL at the category page, keeps the page, and drops the rest', function (): void {
@@ -189,28 +189,28 @@ it( 'points a category filter\'s canonical URL at the category page, keeps the p
     $url = route( 'artisanpack.ecommerce.storefront.catalog' );
 
     $this->get( $url . '?sort=-price&price_min=100&category=kitchen&attr[colour][]=red&page=3' )
-        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.category', [ 'path' => 'kitchen' ] ) . '?page=3" inertia>', false )
-        ->assertSee( '<title inertia>Shop – Page 3', false );
+        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.category', [ 'path' => 'kitchen' ] ) . '?page=3" inertia data-inertia>', false )
+        ->assertSee( '<title inertia data-inertia>Shop – Page 3', false );
 
-    $this->get( $url . '?per_page=48&on_sale=1' )->assertSee( '<link rel="canonical" href="' . $url . '" inertia>', false );
+    $this->get( $url . '?per_page=48&on_sale=1' )->assertSee( '<link rel="canonical" href="' . $url . '" inertia data-inertia>', false );
 
     $this->get( $url . '?category=tea&page=2' )
-        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.category', [ 'path' => 'kitchen/tea' ] ) . '?page=2" inertia>', false );
+        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.category', [ 'path' => 'kitchen/tea' ] ) . '?page=2" inertia data-inertia>', false );
 } );
 
 it( 'describes a tag page', function (): void {
     ProductTag::factory()->create( [ 'name' => 'Gift', 'slug' => 'gift' ] );
 
     $this->get( route( 'artisanpack.ecommerce.storefront.tag', [ 'tag' => 'gift' ] ) . '?sort=name' )
-        ->assertSee( '<title inertia>Gift', false )
-        ->assertSee( '<meta name="description" content="Shop products tagged Gift." inertia>', false )
-        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.tag', [ 'tag' => 'gift' ] ) . '" inertia>', false );
+        ->assertSee( '<title inertia data-inertia>Gift', false )
+        ->assertSee( '<meta name="description" content="Shop products tagged Gift." inertia data-inertia>', false )
+        ->assertSee( '<link rel="canonical" href="' . route( 'artisanpack.ecommerce.storefront.tag', [ 'tag' => 'gift' ] ) . '" inertia data-inertia>', false );
 } );
 
 it( 'keeps search results out of the index but follows their links', function (): void {
     $this->get( route( 'artisanpack.ecommerce.storefront.search', [ 'q' => 'mug' ] ) )
-        ->assertSee( '<title inertia>Search results for &quot;mug&quot;', false )
-        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX_FOLLOW . '" inertia>', false )
+        ->assertSee( '<title inertia data-inertia>Search results for &quot;mug&quot;', false )
+        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX_FOLLOW . '" inertia data-inertia>', false )
         ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX_FOLLOW )
         ->assertDontSee( 'og:title', false )
         ->assertInertia( fn ( Assert $page ) => $page
@@ -221,8 +221,8 @@ it( 'keeps search results out of the index but follows their links', function ()
 it( 'keeps a private page out of search engines and caches', function (): void {
     $this->get( privateTestPage() )
         ->assertOk()
-        ->assertSee( '<title inertia>Your cart · ' . config( 'app.name' ) . '</title>', false )
-        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia>', false )
+        ->assertSee( '<title inertia data-inertia>Your cart · ' . config( 'app.name' ) . '</title>', false )
+        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia data-inertia>', false )
         ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
         ->assertHeader( 'Referrer-Policy', 'same-origin' )
         ->assertDontSee( 'og:title', false )
@@ -251,7 +251,7 @@ it( 'keeps the shopper\'s own pages out of search engines', function ( string $r
 
     $this->get( route( $route ) )
         ->assertOk()
-        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia>', false )
+        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia data-inertia>', false )
         ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
         ->assertHeader( 'Referrer-Policy', 'same-origin' )
         ->assertDontSee( 'og:title', false )
@@ -272,7 +272,7 @@ it( 'keeps the checkout out of search engines', function (): void {
 
     $this->get( route( 'artisanpack.ecommerce.storefront.checkout' ) )
         ->assertOk()
-        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia>', false )
+        ->assertSee( '<meta name="robots" content="' . StorefrontSeo::NOINDEX . '" inertia data-inertia>', false )
         ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
         ->assertDontSee( 'og:title', false )
         ->assertInertia( fn ( Assert $page ) => $page
@@ -320,7 +320,7 @@ it( 'lets a filter change any page\'s tags', function (): void {
     }, 10, 3 );
 
     $this->get( route( 'artisanpack.ecommerce.storefront.product', [ 'product' => 'linen-shirt' ] ) )
-        ->assertSee( '<title inertia>Buy Linen shirt', false )
+        ->assertSee( '<title inertia data-inertia>Buy Linen shirt', false )
         ->assertSee( 'content="' . trim( str_repeat( 'Long ', 32 ) ) . '...', false )
         ->assertDontSee( 'javascript:alert', false );
 } );
@@ -329,8 +329,8 @@ it( 'keeps the tags a filter leaves out, and drops the ones it sets to null', fu
     addFilter( 'ap.ecommerceStorefrontInertia.seo.meta', static fn ( array $meta ): array => [ 'title' => 'Your basket' ] );
 
     $this->get( privateTestPage() )
-        ->assertSee( '<title inertia>Your basket', false )
-        ->assertSee( '<meta name="robots" content="noindex, nofollow" inertia>', false );
+        ->assertSee( '<title inertia data-inertia>Your basket', false )
+        ->assertSee( '<meta name="robots" content="noindex, nofollow" inertia data-inertia>', false );
 
     removeAllFilters( 'ap.ecommerceStorefrontInertia.seo.meta' );
     addFilter( 'ap.ecommerceStorefrontInertia.seo.meta', static fn ( array $meta ): array => [ 'canonical' => null ] );
@@ -361,7 +361,7 @@ it( 'seo.meta and seo.schema: change a page\'s tags and structured data', functi
     addFilter( 'ap.ecommerceStorefrontInertia.seo.schema', static fn ( array $schemas ): array => [ [ '@context' => 'https://schema.org', '@type' => 'Store', 'name' => 'Acme' ] ] );
 
     $this->get( route( 'artisanpack.ecommerce.storefront.catalog' ) )
-        ->assertSee( '<meta name="description" content="Handmade in catalog" inertia>', false )
+        ->assertSee( '<meta name="description" content="Handmade in catalog" inertia data-inertia>', false )
         ->assertSee( '"@type":"Store"', false );
 
     expect( app( StorefrontSeo::class )->schemas() )->toBe( [ [ '@context' => 'https://schema.org', '@type' => 'Store', 'name' => 'Acme' ] ] );
@@ -406,6 +406,6 @@ it( 'titles a page with no tags of its own "Shop"', function (): void {
     Route::middleware( StorefrontRoutes::middleware() )->get( 'plain-test-page', static fn () => Inertia\Inertia::render( 'EcommerceStorefront/Plain' ) );
 
     $this->get( 'plain-test-page' )
-        ->assertSee( '<title inertia>Shop · ' . config( 'app.name' ) . '</title>', false )
+        ->assertSee( '<title inertia data-inertia>Shop · ' . config( 'app.name' ) . '</title>', false )
         ->assertInertia( fn ( Assert $page ) => $page->where( 'ecommerceStorefront.seo.title', null )->where( 'ecommerceStorefront.seo.schemas', [] ) );
 } );
