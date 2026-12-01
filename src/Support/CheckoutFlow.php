@@ -1637,68 +1637,6 @@ class CheckoutFlow
     }
 
     /**
-     * The configured account action (`auth.create_account_action`).
-     *
-     * @since 1.0.0
-     *
-     * @return CreatesCustomerAccounts|null
-     */
-    protected function accountAction(): ?CreatesCustomerAccounts
-    {
-        $class = config( 'artisanpack.ecommerce-storefront-inertia.auth.create_account_action' );
-
-        if ( ! is_string( $class ) || ! is_a( $class, CreatesCustomerAccounts::class, true ) ) {
-            return null;
-        }
-
-        return app( $class );
-    }
-
-    /**
-     * The engine's checkout service.
-     *
-     * @since 1.0.0
-     *
-     * @return CheckoutService
-     */
-    protected function checkout(): CheckoutService
-    {
-        return app( CheckoutService::class );
-    }
-
-    /**
-     * The shopper's open cart.
-     *
-     * @since 1.0.0
-     *
-     * @return Cart|null
-     */
-    protected function cart(): ?Cart
-    {
-        return $this->carts->current();
-    }
-
-    /**
-     * The shopper's open cart for an action. When it became an order, the
-     * checkout carries on from that order; when it has gone otherwise, the
-     * shopper is sent back to the cart.
-     *
-     * @since 1.0.0
-     *
-     * @return Cart|null
-     */
-    protected function openCart(): ?Cart
-    {
-        $cart = $this->cart();
-
-        if ( null === $cart && ! $this->settleConvertedCart() ) {
-            $this->leave( __( 'Your cart is empty' ), __( 'Add something to your cart to check out.' ) );
-        }
-
-        return $cart;
-    }
-
-    /**
      * Sends the shopper back to the cart when it can't check out.
      *
      * @since 1.0.0
@@ -2891,5 +2829,67 @@ class CheckoutFlow
         $value = app()->bound( 'session' ) ? session()->get( $key ) : null;
 
         return is_string( $value ) && '' !== $value ? $value : null;
+    }
+
+    /**
+     * The configured account action (`auth.create_account_action`).
+     *
+     * @since 1.0.0
+     *
+     * @return CreatesCustomerAccounts|null
+     */
+    protected function accountAction(): ?CreatesCustomerAccounts
+    {
+        $class = config( 'artisanpack.ecommerce-storefront-inertia.auth.create_account_action' );
+
+        if ( ! is_string( $class ) || ! is_a( $class, CreatesCustomerAccounts::class, true ) ) {
+            return null;
+        }
+
+        return app( $class );
+    }
+
+    /**
+     * The engine's checkout service.
+     *
+     * @since 1.0.0
+     *
+     * @return CheckoutService
+     */
+    protected function checkout(): CheckoutService
+    {
+        return app( CheckoutService::class );
+    }
+
+    /**
+     * The shopper's open cart.
+     *
+     * @since 1.0.0
+     *
+     * @return Cart|null
+     */
+    protected function cart(): ?Cart
+    {
+        return $this->carts->current();
+    }
+
+    /**
+     * The shopper's open cart for an action. When it became an order, the
+     * checkout carries on from that order; when it has gone otherwise, the
+     * shopper is sent back to the cart.
+     *
+     * @since 1.0.0
+     *
+     * @return Cart|null
+     */
+    protected function openCart(): ?Cart
+    {
+        $cart = $this->cart();
+
+        if ( null === $cart && ! $this->settleConvertedCart() ) {
+            $this->leave( __( 'Your cart is empty' ), __( 'Add something to your cart to check out.' ) );
+        }
+
+        return $cart;
     }
 }
