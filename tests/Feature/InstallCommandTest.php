@@ -68,11 +68,28 @@ it( 'refuses an unknown stack', function (): void {
     expect( File::exists( config_path( 'artisanpack/ecommerce-storefront-inertia.php' ) ) )->toBeFalse();
 } );
 
+it( 'never writes one stack setting without the other, and warns about each mismatch', function (): void {
+    $this->artisan( 'ecommerce-storefront-inertia:install', [ '--stack' => 'react' ] )->assertSuccessful();
+
+    $path = config_path( 'artisanpack/ecommerce-storefront-inertia.php' );
+    File::put( $path, str_replace( "'stack'     => 'react',", "'stack'     => 'custom',", File::get( $path ) ) );
+
+    $this->artisan( 'ecommerce-storefront-inertia:install', [ '--stack' => 'vue' ] )
+        ->expectsOutputToContain( 'Set inertia.stack to vue' )
+        ->expectsOutputToContain( 'Check that inertia.entry' )
+        ->assertSuccessful();
+
+    expect( File::get( $path ) )
+        ->toContain( "'stack'     => 'custom'," )
+        ->toContain( "'entry'     => 'resources/js/ecommerce-storefront.tsx'," );
+} );
+
 it( 'warns instead of overwriting a published config that names another stack', function (): void {
     $this->artisan( 'ecommerce-storefront-inertia:install', [ '--stack' => 'vue' ] )->assertSuccessful();
 
     $this->artisan( 'ecommerce-storefront-inertia:install', [ '--stack' => 'react' ] )
         ->expectsOutputToContain( 'Set inertia.stack to react' )
+        ->expectsOutputToContain( 'Check that inertia.entry' )
         ->assertSuccessful();
 
     expect( File::get( config_path( 'artisanpack/ecommerce-storefront-inertia.php' ) ) )->toContain( "'stack'     => 'vue'," );

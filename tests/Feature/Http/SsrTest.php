@@ -25,7 +25,7 @@ function fakeSsrGateway(): object
 
             $this->pages[] = $page;
 
-            return new SsrResponse( '<title inertia>SSR title</title><meta name="description" content="SSR description" inertia>', '<div id="app" data-server-rendered="true">SSR body</div>' );
+            return new SsrResponse( '<title inertia data-inertia>SSR title</title><meta name="description" content="SSR description" inertia data-inertia>', '<div id="app" data-server-rendered="true">SSR body</div>' );
         }
     };
 
@@ -39,7 +39,7 @@ it( 'prints the SSR server\'s head and body, and not its own tags, when SSR rend
 
     $html = (string) $this->get( route( 'artisanpack.ecommerce.storefront.catalog' ) )->assertOk()->getContent();
 
-    expect( $html )->toContain( '<title inertia>SSR title</title>' )
+    expect( $html )->toContain( '<title inertia data-inertia>SSR title</title>' )
         ->toContain( 'SSR body' )
         ->and( substr_count( $html, '<title' ) )->toBe( 1 )
         ->and( substr_count( $html, 'name="description"' ) )->toBe( 1 )
@@ -54,7 +54,7 @@ it( 'prints its own tags when the SSR server renders nothing', function (): void
 
     $html = (string) $this->get( route( 'artisanpack.ecommerce.storefront.catalog' ) )->getContent();
 
-    expect( $html )->toContain( '<title inertia>Shop · ' )
+    expect( $html )->toContain( '<title inertia data-inertia>Shop · ' )
         ->toContain( 'rel="canonical"' )
         ->not->toContain( 'SSR body' );
 } );
@@ -67,7 +67,7 @@ it( 'keeps storefront pages client-rendered when the storefront opts out of SSR'
     $html = (string) $this->get( route( 'artisanpack.ecommerce.storefront.catalog' ) )->assertOk()->getContent();
 
     expect( $html )->not->toContain( 'SSR body' )
-        ->toContain( '<title inertia>Shop · ' )
+        ->toContain( '<title inertia data-inertia>Shop · ' )
         ->and( $gateway->pages )->toBe( [] )
         // Put back for the rest of the app once the storefront page is rendered.
         ->and( config( 'inertia.ssr.enabled' ) )->toBeTrue();

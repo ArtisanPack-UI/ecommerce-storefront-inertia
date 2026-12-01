@@ -388,9 +388,11 @@ class InstallCommand extends Command
     /**
      * Sets `inertia.stack` and `inertia.entry` in the published config.
      *
-     * Only the package defaults are replaced, so a config the host already
-     * changed is left alone (unless `--force` re-published it), with a
-     * warning when it names another stack.
+     * Both are written together, and only while both still hold the
+     * package defaults, so a config the host already changed is left alone
+     * (unless `--force` re-published it) and the two never end up naming
+     * different stacks. Each setting that doesn't match the chosen stack
+     * then gets its own warning.
      *
      * @since 1.0.0
      *
@@ -407,20 +409,21 @@ class InstallCommand extends Command
         }
 
         $contents = (string) file_get_contents( $path );
-        $updated  = str_replace(
-            [ "'stack'     => 'react',", "'entry'     => 'resources/js/ecommerce-storefront.tsx'," ],
-            [ "'stack'     => '" . $stack . "',", "'entry'     => '" . self::STACK_SETUP[ $stack ]['entry'] . "'," ],
-            $contents,
-        );
+        $entry    = self::STACK_SETUP[ $stack ]['entry'];
+        $defaults = [ "'stack'     => 'react',", "'entry'     => '" . self::STACK_SETUP['react']['entry'] . "'," ];
 
-        if ( $updated !== $contents ) {
-            file_put_contents( $path, $updated );
+        if ( str_contains( $contents, $defaults[0] ) && str_contains( $contents, $defaults[1] ) ) {
+            $contents = str_replace( $defaults, [ "'stack'     => '" . $stack . "',", "'entry'     => '" . $entry . "'," ], $contents );
 
-            return;
+            file_put_contents( $path, $contents );
         }
 
-        if ( ! str_contains( $contents, "'stack'     => '" . $stack . "'," ) ) {
+        if ( 1 !== preg_match( "/'stack'\s*=>\s*'" . preg_quote( $stack, '/' ) . "'/", $contents ) ) {
             $this->components->warn( __( 'Set inertia.stack to :stack in config/artisanpack/ecommerce-storefront-inertia.php, or run again with --force.', [ 'stack' => $stack ] ) );
+        }
+
+        if ( 1 !== preg_match( "/'entry'\s*=>\s*'" . preg_quote( $entry, '/' ) . "'/", $contents ) ) {
+            $this->components->warn( __( 'Check that inertia.entry in config/artisanpack/ecommerce-storefront-inertia.php points at your :stack entry (:entry by default), or run again with --force.', [ 'stack' => $stack, 'entry' => $entry ] ) );
         }
     }
 

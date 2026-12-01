@@ -16,11 +16,11 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia\Forms;
 use ArtisanPackUI\Ecommerce\Models\DigitalFile;
 
 /**
- * Notes on delivery, downloads and licences, an optional licence choice,
+ * Notes on delivery, downloads and licenses, an optional license choice,
  * then a quantity and "Add to cart".
  *
  * Ported from ecommerce-storefront-livewire's `DigitalForm`. A product
- * offering several licence types must have one chosen (`license_type`);
+ * offering several license types must have one chosen (`license_type`);
  * it goes on the cart line as an option.
  *
  * @package    ArtisanPack_UI
@@ -51,7 +51,7 @@ class DigitalForm extends PurchaseForm
     }
 
     /**
-     * Adds the licence type to the quantity rules.
+     * Adds the license type to the quantity rules.
      *
      * @since 1.0.0
      *
@@ -65,7 +65,7 @@ class DigitalForm extends PurchaseForm
     }
 
     /**
-     * Requires a licence type the product offers.
+     * Requires a license type the product offers.
      *
      * @since 1.0.0
      *
@@ -78,12 +78,12 @@ class DigitalForm extends PurchaseForm
         $types = $this->licenseTypes();
 
         if ( [] !== $types && ! array_key_exists( $this->licenseType( $input ), $types ) ) {
-            $this->fail( 'license_type', __( 'Choose a licence.' ) );
+            $this->fail( 'license_type', __( 'Choose a license.' ) );
         }
     }
 
     /**
-     * The licence type on the line.
+     * The license type on the line.
      *
      * @since 1.0.0
      *
@@ -97,7 +97,7 @@ class DigitalForm extends PurchaseForm
     }
 
     /**
-     * The chosen licence type; the only one when the product offers one.
+     * The chosen license type; the only one when the product offers one.
      *
      * @since 1.0.0
      *
@@ -114,7 +114,7 @@ class DigitalForm extends PurchaseForm
     }
 
     /**
-     * The licence types the product offers.
+     * The license types the product offers.
      *
      * @since 1.0.0
      *
@@ -134,7 +134,7 @@ class DigitalForm extends PurchaseForm
     }
 
     /**
-     * The delivery, download and licence notes.
+     * The delivery, download and license notes.
      *
      * @since 1.0.0
      *
@@ -172,8 +172,8 @@ class DigitalForm extends PurchaseForm
             $activations = (int) ( $meta['licensing']['activations_limit'] ?? config( 'artisanpack.ecommerce.licenses.activations_limit', 5 ) );
 
             $notes[] = $activations > 0
-                ? trans_choice( 'Includes a licence key for :count activation per copy.|Includes a licence key for :count activations per copy.', $activations, [ 'count' => $activations ] )
-                : __( 'Includes a licence key.' );
+                ? trans_choice( 'Includes a license key for :count activation per copy.|Includes a license key for :count activations per copy.', $activations, [ 'count' => $activations ] )
+                : __( 'Includes a license key.' );
         }
 
         return $notes;

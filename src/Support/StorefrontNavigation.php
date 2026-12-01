@@ -54,7 +54,7 @@ final class StorefrontNavigation
     /**
      * The header's store navigation.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @return array<int, array{label: string, url: string, current: bool}>
      */
@@ -78,7 +78,7 @@ final class StorefrontNavigation
     /**
      * The footer's link columns.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @return array<string, array{title: string, links: array<int, array{label: string, url: string}>}>
      */
@@ -126,7 +126,7 @@ final class StorefrontNavigation
      * The store's mark: the first letters of the first two words of its
      * name that start with a letter or number ("Field & Kiln" is "FK").
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  string  $name  The store name.
      *
@@ -143,7 +143,7 @@ final class StorefrontNavigation
      * The first `storefront.nav_categories` top-level categories that have
      * a page.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @return array<int, array{id: int, name: string, url: string}>
      */
@@ -183,7 +183,7 @@ final class StorefrontNavigation
      * The top-level category of the category page the shopper is on, or
      * null.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @return int|null
      */
@@ -209,7 +209,7 @@ final class StorefrontNavigation
     /**
      * Links for the registered routes: route name => label.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  array<string, string>  $routes  Route name => label.
      *
@@ -235,7 +235,7 @@ final class StorefrontNavigation
      * `current`. The footer and the menu drawer print these URLs as they
      * are, so the check happens here.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  mixed               $links    The filter's result.
      * @param  array<int, string>  $fields   Required string fields.

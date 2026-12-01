@@ -86,6 +86,20 @@ it( 'shows an out-of-stock product with a disabled button and the sold-out notic
             ->where( 'soldOut', [ 'component' => 'sold-out' ] ) );
 } );
 
+it( 'keeps the sold-out notice when the form can\'t offer the signup, as for a product with no price in the cart\'s currency', function (): void {
+    if ( ! engineHasBackInStock() ) {
+        $this->markTestSkipped( 'Needs engine 1.4 (BackInStockService).' );
+    }
+
+    $product = makeProduct( 2500, [], null, 'EUR' );
+    setStock( $product, 0 );
+
+    $this->get( productUrl( $product ) )
+        ->assertInertia( fn ( Assert $page ) => $page
+            ->where( 'form.props.backInStock', null )
+            ->where( 'soldOut', [ 'component' => 'sold-out' ] ) );
+} );
+
 it( 'leaves its own sold-out notice out while the form offers the signup, unless a filter replaces it', function (): void {
     if ( ! engineHasBackInStock() ) {
         $this->markTestSkipped( 'Needs engine 1.4 (BackInStockService).' );

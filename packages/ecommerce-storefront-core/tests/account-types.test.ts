@@ -149,7 +149,7 @@ const downloads: AccountDownloadsProps = {
     ],
     pagination: null,
   },
-  licences: {
+  licenses: {
     items: [
       {
         id: 1,

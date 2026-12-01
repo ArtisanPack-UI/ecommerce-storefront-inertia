@@ -54,7 +54,7 @@ Route::prefix( StorefrontRoutes::pathPrefix( StorefrontRoutes::ACCOUNT ) )
         Route::delete( 'addresses/{address}', [ AddressController::class, 'destroy' ] )->whereNumber( 'address' )->name( 'addresses.destroy' );
         Route::post( 'addresses/{address}/default', [ AddressController::class, 'makeDefault' ] )->whereNumber( 'address' )->name( 'addresses.default' );
 
-        // Downloads and licence keys; `link` signs a fresh download link.
+        // Downloads and license keys; `link` signs a fresh download link.
         Route::get( 'downloads', [ DownloadController::class, 'index' ] )->name( 'downloads' );
         Route::post( 'downloads/{download}/link', [ DownloadController::class, 'link' ] )->whereNumber( 'download' )->name( 'downloads.link' );
         Route::get( 'downloads/{download}', [ DownloadController::class, 'file' ] )->whereNumber( 'download' )->middleware( RedirectInvalidDownloadSignature::class )->name( 'downloads.file' );

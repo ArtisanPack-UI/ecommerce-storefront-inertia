@@ -12,6 +12,8 @@ Shared code for the ArtisanPack UI ecommerce storefront's React and Vue front en
 
 It is published from the [`artisanpack-ui/ecommerce-storefront-inertia`](https://github.com/ArtisanPack-UI/ecommerce-storefront-inertia) repo and shares its version number with the Composer package and with `@artisanpack-ui/ecommerce-storefront-react` and `@artisanpack-ui/ecommerce-storefront-vue`. You normally install it alongside one of those.
 
+Matches `ecommerce-storefront-livewire` 2.0.0 design.
+
 ## Installation
 
 ```bash

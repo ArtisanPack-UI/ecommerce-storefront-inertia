@@ -26,6 +26,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\Catalog\CatalogListing;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\AccountPages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\PrivatePages;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductViewGuard;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\Toasts;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
- * The shopper's downloads and licence keys (Livewire's
+ * The shopper's downloads and license keys (Livewire's
  * `Account\Downloads`), and the two signed routes that send the files.
  *
  * Each available file links to a temporary signed URL: `downloads.file`
@@ -59,7 +60,7 @@ use Throwable;
 class DownloadController extends Controller
 {
     /**
-     * Entitlements and licences per page.
+     * Entitlements and licenses per page.
      *
      * @since 1.0.0
      *
@@ -100,7 +101,7 @@ class DownloadController extends Controller
         $customer  = AccountPages::customer( $request->user() );
         $empty     = [ 'items' => [], 'pagination' => null ];
         $downloads = $empty;
-        $licences  = $empty;
+        $licenses  = $empty;
         $failed    = false;
 
         if ( null !== $customer ) {
@@ -113,29 +114,29 @@ class DownloadController extends Controller
 
                 $keys = app( LicenseService::class )->forCustomer( $customer )
                     ->orderByDesc( 'id' )
-                    ->paginate( self::PER_PAGE, [ '*' ], 'licences', self::page( $request, 'licences' ) )
+                    ->paginate( self::PER_PAGE, [ '*' ], 'licenses', self::page( $request, 'licenses' ) )
                     ->withQueryString();
 
                 $downloads = [
                     'items'      => array_map( static fn ( DigitalDownload $download ): array => self::downloadRow( $download ), $files->items() ),
                     'pagination' => CatalogListing::pagination( $files ),
                 ];
-                $licences = [
-                    'items'      => array_map( static fn ( LicenseKey $licence ): array => self::licenceRow( $licence ), $keys->items() ),
+                $licenses = [
+                    'items'      => array_map( static fn ( LicenseKey $license ): array => self::licenseRow( $license ), $keys->items() ),
                     'pagination' => CatalogListing::pagination( $keys ),
                 ];
             } catch ( Throwable $exception ) {
                 report( $exception );
 
                 $downloads = $empty;
-                $licences  = $empty;
+                $licenses  = $empty;
                 $failed    = true;
             }
         }
 
         return AccountPages::render( $request, Pages::ACCOUNT_DOWNLOADS, [
             'downloads'  => $downloads,
-            'licences'   => $licences,
+            'licenses'   => $licenses,
             'failed'     => $failed,
             'catalogUrl' => AccountPages::catalogUrl(),
         ], __( 'Downloads' ) );
@@ -191,6 +192,10 @@ class DownloadController extends Controller
      */
     public function file( Request $request, int $download ): Response
     {
+        if ( ProductViewGuard::isPrefetch( $request ) ) {
+            return $this->prefetchRefused();
+        }
+
         try {
             return $this->deliver( $request, $download, DigitalDownloadService::MODE_DOWNLOAD, true );
         } catch ( DigitalDownloadException $exception ) {
@@ -215,6 +220,10 @@ class DownloadController extends Controller
      */
     public function stream( Request $request, int $download ): Response
     {
+        if ( ProductViewGuard::isPrefetch( $request ) ) {
+            return $this->prefetchRefused();
+        }
+
         try {
             return $this->deliver( $request, $download, DigitalDownloadService::MODE_STREAM, DigitalFileStreamer::startsStream( $request ) );
         } catch ( DigitalDownloadException $exception ) {
@@ -259,29 +268,29 @@ class DownloadController extends Controller
     }
 
     /**
-     * One licence key as the page lists it.
+     * One license key as the page lists it.
      *
      * @since 1.0.0
      *
-     * @param  LicenseKey  $licence  The licence.
+     * @param  LicenseKey  $license  The license.
      *
      * @return array{id: int, product: string, variant: string|null, key: string, activations: int, limit: int|null, expires: string|null, state: string}
      */
-    public static function licenceRow( LicenseKey $licence ): array
+    public static function licenseRow( LicenseKey $license ): array
     {
-        $variant = $licence->orderItem?->product_snapshot['variant_name'] ?? null;
+        $variant = $license->orderItem?->product_snapshot['variant_name'] ?? null;
 
         return [
-            'id'          => (int) $licence->id,
-            'product'     => self::productName( $licence->orderItem ),
+            'id'          => (int) $license->id,
+            'product'     => self::productName( $license->orderItem ),
             'variant'     => is_string( $variant ) && '' !== trim( $variant ) ? trim( $variant ) : null,
-            'key'         => (string) $licence->key,
-            'activations' => (int) $licence->activations_count,
-            'limit'       => null === $licence->activations_limit ? null : (int) $licence->activations_limit,
-            'expires'     => null === $licence->expires_at ? null : LocalizedDate::format( $licence->expires_at ),
+            'key'         => (string) $license->key,
+            'activations' => (int) $license->activations_count,
+            'limit'       => null === $license->activations_limit ? null : (int) $license->activations_limit,
+            'expires'     => null === $license->expires_at ? null : LocalizedDate::format( $license->expires_at ),
             'state'       => match ( true ) {
-                (bool) $licence->is_revoked => 'revoked',
-                $licence->isExpired()       => 'expired',
+                (bool) $license->is_revoked => 'revoked',
+                $license->isExpired()       => 'expired',
                 default                     => 'active',
             },
         ];
@@ -339,6 +348,19 @@ class DownloadController extends Controller
         $entitlement = app( DigitalDownloadService::class )->redeemOwned( $customer, $download, $mode, $request, $counted );
 
         return PrivatePages::keep( app( DigitalFileStreamer::class )->respond( $entitlement, $request, $mode ) );
+    }
+
+    /**
+     * The answer to a browser prefetch of a file or stream link: nothing,
+     * and no download spent, since the shopper may never follow it.
+     *
+     * @since 1.0.0
+     *
+     * @return Response
+     */
+    protected function prefetchRefused(): Response
+    {
+        return PrivatePages::keep( response()->noContent() );
     }
 
     /**

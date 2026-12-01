@@ -13,7 +13,8 @@
     The title, meta tags and JSON-LD come from Support\StorefrontSeo
     (`ecommerce-storefront-inertia::partials.seo`) on a page the SSR server
     didn't render, so they are there without JavaScript; they carry the
-    `inertia` attribute, so the client's `<Head>` takes them over. A page
+    `inertia` and `data-inertia` attributes (Inertia 2 and 3), so the client's
+    `<Head>` takes them over. A page
     the SSR server rendered gets them from `@inertiaHead` instead.
 
     The Vite entries are `inertia.entry`, filterable with
@@ -54,7 +55,7 @@
     @endif
     @inertiaHead
     @if ( empty( $__inertiaSsrResponse ) )
-        <title inertia>{{ app( StorefrontSeo::class )->documentTitle() }}</title>
+        <title inertia data-inertia>{{ app( StorefrontSeo::class )->documentTitle() }}</title>
         @include( 'ecommerce-storefront-inertia::partials.seo' )
     @endif
     @if ( StorefrontSeo::seoPackageInstalled() )

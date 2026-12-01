@@ -273,7 +273,6 @@ class StorefrontSeo
      * without the category route it stays a `category` parameter.
      *
      * @since 1.0.0
-     * @since 2.0.0 A category filter canonicalises to the category's page.
      *
      * @param  Request  $request  The request.
      *

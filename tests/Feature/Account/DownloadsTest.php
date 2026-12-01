@@ -52,11 +52,11 @@ function signedDownloadUrl( string $kind, DigitalDownload $download ): string
 }
 
 /**
- * A licence key on one of `$customer`'s orders.
+ * A license key on one of `$customer`'s orders.
  *
  * @param  array<string, mixed>  $attributes  Overrides.
  */
-function ownedLicence( ?Customer $customer, array $attributes = [] ): LicenseKey
+function ownedLicense( ?Customer $customer, array $attributes = [] ): LicenseKey
 {
     $order = placedOrder( [], $customer, [ makeProduct( 4900, [ 'name' => 'Photo app' ] ) ] );
 
@@ -106,18 +106,18 @@ it( 'explains expired and used-up entitlements instead of linking them', functio
         ->and( array_column( $items, 'linkUrl' ) )->toBe( [ null, null ] );
 } );
 
-it( 'lists licence keys with their activations and state', function (): void {
+it( 'lists license keys with their activations and state', function (): void {
     [ , $customer ] = shopper();
-    $licence        = ownedLicence( $customer, [ 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations_count' => 2, 'activations_limit' => 5 ] );
-    ownedLicence( $customer, [ 'is_revoked' => true, 'revoked_at' => now() ] );
-    ownedLicence( $customer, [ 'expires_at' => now()->subDay() ] );
-    ownedLicence( Customer::factory()->create() );
+    $license        = ownedLicense( $customer, [ 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations_count' => 2, 'activations_limit' => 5 ] );
+    ownedLicense( $customer, [ 'is_revoked' => true, 'revoked_at' => now() ] );
+    ownedLicense( $customer, [ 'expires_at' => now()->subDay() ] );
+    ownedLicense( Customer::factory()->create() );
 
-    $licences = accountPage( 'downloads' )['licences'];
+    $licenses = accountPage( 'downloads' )['licenses'];
 
-    expect( $licences['items'] )->toHaveCount( 3 )
-        ->and( array_column( $licences['items'], 'state' ) )->toBe( [ 'expired', 'revoked', 'active' ] )
-        ->and( $licences['items'][2] )->toMatchArray( [ 'id' => $licence->id, 'product' => 'Photo app', 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations' => 2, 'limit' => 5 ] );
+    expect( $licenses['items'] )->toHaveCount( 3 )
+        ->and( array_column( $licenses['items'], 'state' ) )->toBe( [ 'expired', 'revoked', 'active' ] )
+        ->and( $licenses['items'][2] )->toMatchArray( [ 'id' => $license->id, 'product' => 'Photo app', 'key' => 'ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2', 'activations' => 2, 'limit' => 5 ] );
 } );
 
 it( 'shows empty lists without a customer record', function (): void {
@@ -125,7 +125,7 @@ it( 'shows empty lists without a customer record', function (): void {
 
     expect( accountPage( 'downloads' ) )->toMatchArray( [
         'downloads' => [ 'items' => [], 'pagination' => null ],
-        'licences'  => [ 'items' => [], 'pagination' => null ],
+        'licenses'  => [ 'items' => [], 'pagination' => null ],
         'failed'    => false,
     ] );
 } );
@@ -154,6 +154,23 @@ it( 'sends the file and spends a download through the signed route', function ()
     expect( $response->streamedContent() )->toBe( 'PDF bytes' )
         ->and( $download->refresh()->downloads_remaining )->toBe( 1 );
 } );
+
+it( 'answers a browser prefetch of a file or stream link without spending a download', function ( string $header, string $value ): void {
+    [ , $customer ] = shopper();
+    $file           = ownedDownload( $customer, [ 'downloads_remaining' => 2 ] );
+    $stream         = ownedDownload( $customer, [ 'downloads_remaining' => 2 ], [ 'is_streaming_only' => true ] );
+
+    $this->get( signedDownloadUrl( 'file', $file ), [ $header => $value ] )
+        ->assertNoContent()
+        ->assertHeader( 'X-Robots-Tag', 'noindex, nofollow' );
+    $this->get( signedDownloadUrl( 'stream', $stream ), [ $header => $value ] )->assertNoContent();
+
+    expect( $file->refresh()->downloads_remaining )->toBe( 2 )
+        ->and( $stream->refresh()->downloads_remaining )->toBe( 2 );
+} )->with( [
+    'Sec-Purpose' => [ 'Sec-Purpose', 'prefetch;prerender' ],
+    'Purpose'     => [ 'Purpose', 'prefetch' ],
+] );
 
 it( 'refuses an unsigned or expired stream link without spending a download', function (): void {
     [ , $customer ] = shopper();

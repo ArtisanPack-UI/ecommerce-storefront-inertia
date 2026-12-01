@@ -78,10 +78,8 @@ final class ProductViewGuard
             return false;
         }
 
-        foreach ( [ 'Purpose', 'Sec-Purpose' ] as $header ) {
-            if ( str_contains( strtolower( (string) $request->header( $header, '' ) ), 'prefetch' ) ) {
-                return false;
-            }
+        if ( self::isPrefetch( $request ) ) {
+            return false;
         }
 
         if ( $request->hasSession() && true === $request->session()->get( self::SESSION_KEY ) ) {
@@ -89,6 +87,28 @@ final class ProductViewGuard
         }
 
         return ! ( $request->header( 'X-Inertia' ) && self::fromSamePage( $request ) );
+    }
+
+    /**
+     * Whether the request is a browser prefetch (`Purpose` or
+     * `Sec-Purpose: prefetch`), which a person may never follow: such a
+     * request mustn't record a view or spend a download.
+     *
+     * @since 1.0.0
+     *
+     * @param  Request  $request  The request.
+     *
+     * @return bool
+     */
+    public static function isPrefetch( Request $request ): bool
+    {
+        foreach ( [ 'Purpose', 'Sec-Purpose' ] as $header ) {
+            if ( str_contains( strtolower( (string) $request->header( $header, '' ) ), 'prefetch' ) ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
