@@ -23,6 +23,8 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\BackInStockControl
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartAddController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CatalogController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CurrencyController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\OrderController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\OrderLookupController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\ProductController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\RecentlyViewedController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\ReviewController;
@@ -69,4 +71,16 @@ Route::prefix( StorefrontRoutes::pathPrefix() )
         // JSON: the shopper's recently viewed products.
         Route::get( 'recently-viewed', [ RecentlyViewedController::class, 'show' ] )->name( 'recently-viewed' );
         // --- End product page (#5) -----------------------------------------
+
+        // --- Orders (#8) ---------------------------------------------------
+        // The confirmation page (a guest brings the signed `token` query),
+        // the guest order lookup and its submit, and the order a signed
+        // order-view link opens. All private: never cached or indexed.
+        Route::get( 'orders/{order}/confirmation', [ OrderController::class, 'confirmation' ] )->where( 'order', '[A-Za-z0-9_\-]+' )->name( 'confirmation' );
+        Route::get( 'order-lookup', [ OrderLookupController::class, 'show' ] )->name( 'lookup' );
+        Route::post( 'order-lookup', [ OrderLookupController::class, 'find' ] )->name( 'lookup.find' );
+
+        // `{token}` is the engine's signed order-view token (`{id}-{expiry}-{hmac}`).
+        Route::get( 'order/{token}', [ OrderController::class, 'view' ] )->where( 'token', '[0-9]+-[0-9]+-[a-f0-9]{64}' )->name( 'order-view' );
+        // --- End orders (#8) -----------------------------------------------
     } );

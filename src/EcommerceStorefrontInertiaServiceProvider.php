@@ -32,6 +32,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCache;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -161,6 +162,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->registerCacheInvalidation();
         $this->registerListingFilter();
         $this->registerProductForms();
+        $this->registerOrderViewUrl();
     }
 
     /**
@@ -357,5 +359,34 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
                 $registry->register( $type, $form );
             }
         }
+    }
+
+    /**
+     * Points the engine's guest order links (confirmation emails,
+     * `checkout.order_view_url`) at the storefront's signed order page
+     * (spec §7.6), unless the host set its own. Skipped when the storefront
+     * doesn't register its routes. The base is `app.url` (the current
+     * request's only when that's empty).
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerOrderViewUrl(): void
+    {
+        $current = config( 'artisanpack.ecommerce.checkout.order_view_url' );
+
+        if ( ( is_string( $current ) && '' !== trim( $current ) ) || ! (bool) config( self::CONFIG_KEY . '.storefront.routes_enabled', true ) ) {
+            return;
+        }
+
+        $prefix = StorefrontRoutes::pathPrefix();
+        $path   = ( '' === $prefix ? '' : $prefix . '/' ) . 'order/{token}';
+        $base   = rtrim( trim( (string) config( 'app.url', '' ) ), '/' );
+
+        // Built from `app.url`, not the booting request: the engine bakes
+        // this into queued emails, and a webhook can boot the app on an
+        // internal host or plain http.
+        config( [ 'artisanpack.ecommerce.checkout.order_view_url' => '' === $base ? url( $path ) : $base . '/' . $path ] );
     }
 }

@@ -9,3 +9,4 @@ export * from './layout';
 export * from './components';
 export * from './catalog';
 export * from './product';
+export * from './order';

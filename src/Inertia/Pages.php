@@ -86,6 +86,34 @@ final class Pages
     public const PRODUCT_SHOW = self::PREFIX . 'Product/Show';
 
     /**
+     * The order confirmation page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ORDER_CONFIRMATION = self::PREFIX . 'Order/Confirmation';
+
+    /**
+     * The guest order lookup.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ORDER_LOOKUP = self::PREFIX . 'Order/Lookup';
+
+    /**
+     * One order's details: the account order page, and the guest order
+     * view a signed link opens (read-only).
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_ORDER_SHOW = self::PREFIX . 'Account/OrderShow';
+
+    /**
      * Whether a page name belongs to the storefront.
      *
      * @since 1.0.0

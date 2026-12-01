@@ -287,3 +287,82 @@ if ( ! function_exists( 'engineHasBackInStock' ) ) {
         return class_exists( ArtisanPackUI\Ecommerce\Services\BackInStockService::class );
     }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Order helpers (#8)
+|--------------------------------------------------------------------------
+*/
+
+if ( ! function_exists( 'checkoutAddress' ) ) {
+    /**
+     * A US address, as checkout records it on an order.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, string>  $overrides  Field overrides.
+     *
+     * @return array<string, string>
+     */
+    function checkoutAddress( array $overrides = [] ): array
+    {
+        return $overrides + [
+            'first_name'   => 'Ada',
+            'last_name'    => 'Lovelace',
+            'company'      => '',
+            'phone'        => '',
+            'country_code' => 'US',
+            'address1'     => '1 Main Street',
+            'address2'     => '',
+            'city'         => 'Springfield',
+            'region'       => '',
+            'region_code'  => 'IL',
+            'postal_code'  => '62701',
+        ];
+    }
+}
+
+if ( ! function_exists( 'placedOrder' ) ) {
+    /**
+     * A placed, paid order: two of each product (a "Mug" by default) at
+     * $20.00, $5.00 shipping, $45.00 in all.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>                          $attributes  Order attribute overrides.
+     * @param  ArtisanPackUI\Ecommerce\Models\Customer|null  $customer    The owner; a guest order without one.
+     * @param  array<int, Product>                           $products    The products ordered.
+     *
+     * @return ArtisanPackUI\Ecommerce\Models\Order
+     */
+    function placedOrder( array $attributes = [], ?ArtisanPackUI\Ecommerce\Models\Customer $customer = null, array $products = [] ): ArtisanPackUI\Ecommerce\Models\Order
+    {
+        $factory = ArtisanPackUI\Ecommerce\Models\Order::factory();
+        $factory = null === $customer ? $factory->guest() : $factory->forCustomer( $customer );
+
+        $order = $factory->create( $attributes + [
+            'email'            => $customer?->email ?? 'guest@example.test',
+            'system_status'    => 'processing',
+            'payment_status'   => 'paid',
+            'subtotal_amount'  => 4000,
+            'shipping_amount'  => 500,
+            'tax_amount'       => 0,
+            'total_amount'     => 4500,
+            'shipping_address' => checkoutAddress(),
+            'billing_address'  => checkoutAddress(),
+            'meta'             => [ 'shipping_rate' => [ 'label' => 'Standard' ] ],
+        ] );
+
+        foreach ( [] === $products ? [ makeProduct( 2000, [ 'name' => 'Mug' ] ) ] : $products as $product ) {
+            ArtisanPackUI\Ecommerce\Models\OrderItem::factory()->create( [
+                'order_id'          => $order->id,
+                'product_id'        => $product->id,
+                'product_snapshot'  => [ 'name' => $product->name, 'sku' => 'SKU-' . $product->id, 'type' => 'simple', 'options' => [] ],
+                'quantity'          => 2,
+                'unit_price_amount' => 2000,
+            ] );
+        }
+
+        return $order->refresh();
+    }
+}
