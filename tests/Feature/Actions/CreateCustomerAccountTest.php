@@ -6,6 +6,7 @@ use ArtisanPackUI\Ecommerce\Models\Customer;
 use ArtisanPackUI\Ecommerce\Models\CustomerAddress;
 use ArtisanPackUI\EcommerceStorefrontInertia\Actions\CreateCustomerAccount;
 use ArtisanPackUI\EcommerceStorefrontInertia\Contracts\CreatesCustomerAccounts;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\CheckoutMarketingConsent;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
@@ -96,7 +97,7 @@ it( 'does not link an existing unlinked customer record for an unverified checko
 
 it( 'links the customer record the order\'s own marketing consent created', function (): void {
     $consented = Customer::factory()->create( [ 'email' => 'grace@example.test', 'user_id' => null ] );
-    $order     = placedOrder( [ 'email' => 'grace@example.test', 'meta' => [ CreateCustomerAccount::CONSENT_META_KEY => [ 'given' => true, 'customer_id' => $consented->id, 'customer_created' => true ] ] ] );
+    $order     = placedOrder( [ 'email' => 'grace@example.test', 'meta' => [ CheckoutMarketingConsent::ORDER_META_KEY => [ 'given' => true, 'customer_id' => $consented->id, 'customer_created' => true ] ] ] );
 
     $user = app( CreateCustomerAccount::class )->create( $order, 'correct-horse-battery' );
 
