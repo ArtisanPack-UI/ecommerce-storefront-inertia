@@ -13,3 +13,4 @@ export * from './cart';
 export * from './order';
 export * from './seo';
 export * from './account';
+export * from './blocks';

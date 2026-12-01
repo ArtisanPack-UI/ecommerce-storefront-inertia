@@ -18,6 +18,7 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia;
 use ArtisanPackUI\Ecommerce\Models\Product as ProductModel;
 use ArtisanPackUI\Ecommerce\Registries\ProductTypeRegistry;
 use ArtisanPackUI\Ecommerce\Registries\SatelliteRegistry;
+use ArtisanPackUI\EcommerceStorefrontInertia\Blocks\StorefrontBlocks;
 use ArtisanPackUI\EcommerceStorefrontInertia\Console\Commands\InstallCommand;
 use ArtisanPackUI\EcommerceStorefrontInertia\Forms\BundledForm;
 use ArtisanPackUI\EcommerceStorefrontInertia\Forms\DigitalForm;
@@ -165,6 +166,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->registerListingFilter();
         $this->registerProductForms();
         $this->registerOrderViewUrl();
+        $this->registerVisualEditorBlocks();
     }
 
     /**
@@ -363,6 +365,20 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
                 $registry->register( $type, $form );
             }
         }
+    }
+
+    /**
+     * Registers the commerce blocks, patterns and templates when
+     * visual-editor is installed and `visual_editor.blocks` is on
+     * (spec §11, #10). Does nothing otherwise.
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerVisualEditorBlocks(): void
+    {
+        StorefrontBlocks::boot( $this->app );
     }
 
     /**

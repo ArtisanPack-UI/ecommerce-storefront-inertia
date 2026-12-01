@@ -20,6 +20,7 @@ declare( strict_types=1 );
 
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\AddressFormatController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\BackInStockController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\BlockPropsController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartAddController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartMergeController;
@@ -73,6 +74,12 @@ Route::prefix( StorefrontRoutes::pathPrefix() )
         // JSON: the shopper's recently viewed products.
         Route::get( 'recently-viewed', [ RecentlyViewedController::class, 'show' ] )->name( 'recently-viewed' );
         // --- End product page (#5) -----------------------------------------
+
+        // --- Visual-editor blocks (#10) ------------------------------------
+        // JSON: a commerce block's props, for a block rendered from saved
+        // content without a template's props or a server-rendered island.
+        Route::get( 'blocks/props', [ BlockPropsController::class, 'show' ] )->name( 'blocks.props' );
+        // --- End visual-editor blocks (#10) --------------------------------
 
         // --- Cart (#6) -----------------------------------------------------
         // The cart page (Livewire's `Cart\Index`), then the changes made on

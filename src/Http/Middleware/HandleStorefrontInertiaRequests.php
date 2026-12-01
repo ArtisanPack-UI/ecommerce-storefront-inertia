@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware;
 
+use ArtisanPackUI\EcommerceStorefrontInertia\Blocks\StorefrontTemplates;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\CartDrawerPresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\SharedProps;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSsr;
@@ -93,8 +94,11 @@ class HandleStorefrontInertiaRequests extends Middleware
     }
 
     /**
-     * The props shared with every storefront page: the layout's, and the
-     * cart drawer's (loaded only on request, or when it opens).
+     * The props shared with every storefront page: the layout's, the
+     * cart drawer's (loaded only on request, or when it opens), and the
+     * visual-editor template the page renders through, if any
+     * (`ecommerceStorefrontTemplate`, null otherwise; see
+     * Blocks\StorefrontTemplates::prop()).
      *
      * @since 1.0.0
      *
@@ -108,6 +112,7 @@ class HandleStorefrontInertiaRequests extends Middleware
             ...parent::share( $request ),
             SharedProps::KEY          => static fn (): array => SharedProps::resolve( $request ),
             CartDrawerPresenter::PROP => CartDrawerPresenter::prop(),
+            StorefrontTemplates::PROP => static fn (): ?array => StorefrontTemplates::prop(),
         ];
     }
 }

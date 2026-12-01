@@ -75,11 +75,12 @@ final class ReviewsPresenter
      * @since 1.0.0
      *
      * @param  Product  $product  The product.
-     * @param  Request  $request  The request (filter and page).
+     * @param  Request   $request  The request (filter and page).
+     * @param  int|null  $perPage  Reviews per page (1–50); null for `reviews.per_page`.
      *
      * @return array<string, mixed>
      */
-    public static function present( Product $product, Request $request ): array
+    public static function present( Product $product, Request $request, ?int $perPage = null ): array
     {
         $filter      = self::normalizedRating( $request->query( self::RATING_PARAMETER ) );
         $histogram   = app( ProductRatingAggregator::class )->histogram( $product );
@@ -95,7 +96,7 @@ final class ReviewsPresenter
             ->when( null !== $filter, static fn ( $query ) => $query->where( 'rating', $filter ) )
             ->orderByDesc( 'approved_at' )
             ->orderByDesc( 'id' )
-            ->paginate( self::perPage(), [ '*' ], self::PAGE_NAME, $page );
+            ->paginate( null === $perPage ? self::perPage() : max( 1, min( 50, $perPage ) ), [ '*' ], self::PAGE_NAME, $page );
 
         $histogramRows = [];
 
