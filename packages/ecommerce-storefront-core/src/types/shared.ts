@@ -7,8 +7,11 @@
  * @since 1.0.0
  */
 
+import type { StorefrontLayout } from './layout';
+
 /**
- * A toast queued on the server (`Support\Toasts`).
+ * A toast queued on the server (`Support\Toasts`, built by `ToastPayload`),
+ * the same toast the Livewire storefront's toaster shows.
  *
  * @since 1.0.0
  */
@@ -16,6 +19,14 @@ export interface StorefrontToast {
   title: string;
   description: string | null;
   color: 'success' | 'warning' | 'error' | 'info';
+  /** `inverse`: the dark toast for a removal with Undo. Absent for the default. */
+  variant?: 'inverse';
+  /** A toast with the id of one still showing replaces it. */
+  id?: string;
+  /** An icon in place of the color's status icon. */
+  icon?: string;
+  /** One button that opens a page; a toast with an action stays until dismissed. */
+  action?: { label: string; url: string };
 }
 
 /**
@@ -31,11 +42,13 @@ export interface StorefrontRouteGroup {
 }
 
 /**
- * The `ecommerceStorefront` prop shared with every storefront page.
+ * The `ecommerceStorefront` prop shared with every storefront page: the
+ * locale, the route naming and the queued toasts, plus the layout's keys
+ * ({@link StorefrontLayout}).
  *
  * @since 1.0.0
  */
-export interface EcommerceStorefrontSharedProps {
+export interface EcommerceStorefrontSharedProps extends StorefrontLayout {
   /** The app locale, such as `pt_BR`. */
   locale: string;
   /** The locale's text direction. */

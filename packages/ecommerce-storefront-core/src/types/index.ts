@@ -1,0 +1,11 @@
+/**
+ * Prop types, by feature area.
+ *
+ * @since 1.0.0
+ */
+
+export * from './shared';
+export * from './layout';
+export * from './components';
+export * from './catalog';
+export * from './product';

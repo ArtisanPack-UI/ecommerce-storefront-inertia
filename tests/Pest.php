@@ -9,6 +9,8 @@
  * @since      1.0.0
  */
 
+use ArtisanPackUI\Ecommerce\Models\Product;
+use ArtisanPackUI\Ecommerce\Models\ProductPrice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Fixtures\User;
 
@@ -52,5 +54,236 @@ if ( ! function_exists( 'makeUser' ) ) {
             'email'    => 'user' . $sequence . '-' . uniqid() . '@example.test',
             'password' => 'secret',
         ] );
+    }
+}
+
+if ( ! function_exists( 'makeProduct' ) ) {
+    /**
+     * Creates an active product with a current price.
+     *
+     * @param  int                   $amount      Price in minor units.
+     * @param  array<string, mixed>  $attributes  Product attribute overrides.
+     * @param  int|null              $compareAt   Compare-at price in minor units.
+     * @param  string                $currency    Price currency.
+     */
+    function makeProduct( int $amount = 1900, array $attributes = [], ?int $compareAt = null, string $currency = 'USD' ): Product
+    {
+        $product = Product::factory()->create( $attributes );
+
+        ProductPrice::factory()->forPriceable( $product )->create( [
+            'currency'          => $currency,
+            'price_amount'      => $amount,
+            'compare_at_amount' => $compareAt,
+        ] );
+
+        return $product;
+    }
+}
+
+if ( ! function_exists( 'setStock' ) ) {
+    /**
+     * Tracks stock for a product or variant.
+     *
+     * @param  Illuminate\Database\Eloquent\Model  $stockable  Product or variant.
+     * @param  int                                  $quantity   Units on hand.
+     */
+    function setStock( Illuminate\Database\Eloquent\Model $stockable, int $quantity ): void
+    {
+        ArtisanPackUI\Ecommerce\Models\InventoryItem::factory()->create( [
+            'stockable_type'    => $stockable->getMorphClass(),
+            'stockable_id'      => $stockable->getKey(),
+            'track_inventory'   => true,
+            'allow_backorder'   => false,
+            'quantity_on_hand'  => $quantity,
+            'quantity_reserved' => 0,
+        ] );
+    }
+}
+
+if ( ! function_exists( 'makeVariableProduct' ) ) {
+    /**
+     * Creates a variable product with colour × size variants.
+     *
+     * `$variants` maps `colour/size` to the variant's price and, optionally,
+     * stock (`[ 'price' => 2000, 'stock' => 0 ]`; no stock key leaves it
+     * untracked). Combinations not listed don't exist.
+     *
+     * @param  array<string, array{price: int, stock?: int, image?: int}>  $variants    Variants.
+     * @param  array<string, mixed>                                       $attributes  Product attribute overrides.
+     * @param  string                                                     $skuPrefix   Variant SKU prefix (SKUs are unique).
+     *
+     * @return array{product: Product, groups: array<string, ArtisanPackUI\Ecommerce\Models\ProductAttribute>, values: array<string, ArtisanPackUI\Ecommerce\Models\ProductAttributeValue>, variants: array<string, ArtisanPackUI\Ecommerce\Models\ProductVariant>}
+     */
+    function makeVariableProduct( array $variants, array $attributes = [], string $skuPrefix = 'SHIRT' ): array
+    {
+        $product = Product::factory()->variable()->create( $attributes + [ 'name' => 'Linen shirt' ] );
+
+        $colour = ArtisanPackUI\Ecommerce\Models\ProductAttribute::factory()->create( [ 'product_id' => $product->id, 'key' => 'colour', 'label' => 'Colour', 'position' => 0 ] );
+        $size   = ArtisanPackUI\Ecommerce\Models\ProductAttribute::factory()->create( [ 'product_id' => $product->id, 'key' => 'size', 'label' => 'Size', 'position' => 1 ] );
+
+        $values = [];
+
+        foreach ( [ 'red' => [ 'Red', '#ff0000' ], 'blue' => [ 'Blue', '#0000ff' ] ] as $value => [ $label, $swatch ] ) {
+            $values[ $value ] = ArtisanPackUI\Ecommerce\Models\ProductAttributeValue::factory()->create( [ 'product_attribute_id' => $colour->id, 'value' => $value, 'label' => $label, 'swatch' => $swatch, 'position' => count( $values ) ] );
+        }
+
+        foreach ( [ 'm' => 'M', 'l' => 'L', 'xl' => 'XL' ] as $value => $label ) {
+            $values[ $value ] = ArtisanPackUI\Ecommerce\Models\ProductAttributeValue::factory()->create( [ 'product_attribute_id' => $size->id, 'value' => $value, 'label' => $label, 'position' => count( $values ) ] );
+        }
+
+        $made = [];
+
+        foreach ( $variants as $combination => $spec ) {
+            [ $c, $s ] = explode( '/', $combination );
+
+            $variant = ArtisanPackUI\Ecommerce\Models\ProductVariant::factory()->create( [
+                'product_id'     => $product->id,
+                'name'           => $values[ $c ]->label . ' / ' . $values[ $s ]->label,
+                'sku'            => strtoupper( $skuPrefix . '-' . $c . '-' . $s ),
+                'image_media_id' => $spec['image'] ?? null,
+                'position'       => count( $made ),
+            ] );
+
+            ProductPrice::factory()->forPriceable( $variant )->create( [ 'currency' => 'USD', 'price_amount' => $spec['price'], 'compare_at_amount' => null ] );
+
+            foreach ( [ [ $colour, $values[ $c ] ], [ $size, $values[ $s ] ] ] as [ $group, $value ] ) {
+                ArtisanPackUI\Ecommerce\Models\ProductVariantOptionValue::query()->create( [
+                    'product_variant_id'         => $variant->id,
+                    'product_attribute_id'       => $group->id,
+                    'product_attribute_value_id' => $value->id,
+                ] );
+            }
+
+            if ( array_key_exists( 'stock', $spec ) ) {
+                setStock( $variant, $spec['stock'] );
+            }
+
+            $made[ $combination ] = $variant;
+        }
+
+        return [ 'product' => $product, 'groups' => [ 'colour' => $colour, 'size' => $size ], 'values' => $values, 'variants' => $made ];
+    }
+}
+
+if ( ! function_exists( 'shopper' ) ) {
+    /**
+     * A signed-in user with a customer record.
+     *
+     * @param  array<string, mixed>  $customer  Customer attribute overrides.
+     *
+     * @return array{0: User, 1: ArtisanPackUI\Ecommerce\Models\Customer}
+     */
+    function shopper( array $customer = [] ): array
+    {
+        $user = makeUser();
+
+        $record = ArtisanPackUI\Ecommerce\Models\Customer::factory()->create( $customer + [ 'user_id' => $user->id, 'email' => $user->email ] );
+
+        test()->actingAs( $user );
+
+        return [ $user, $record ];
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Catalog, category, tag and search pages (#4)
+|--------------------------------------------------------------------------
+*/
+
+if ( ! function_exists( 'storefrontPage' ) ) {
+    /**
+     * Visits a storefront route and returns the Inertia page's props.
+     *
+     * @since 1.0.0
+     *
+     * @param  string                $name        The route name after the prefix, e.g. `catalog`.
+     * @param  array<string, mixed>  $query       The query string.
+     * @param  array<string, mixed>  $parameters  The route parameters.
+     *
+     * @return array<string, mixed>
+     */
+    function storefrontPage( string $name, array $query = [], array $parameters = [] ): array
+    {
+        $url = ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes::url( $name, $parameters, false );
+
+        return test()->get( $url . ( [] === $query ? '' : '?' . http_build_query( $query ) ) )
+            ->assertOk()
+            ->viewData( 'page' )['props'];
+    }
+}
+
+if ( ! function_exists( 'catalogListing' ) ) {
+    /**
+     * The catalog page's `listing` prop for a query string.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>  $query  The query string.
+     *
+     * @return array<string, mixed>
+     */
+    function catalogListing( array $query = [] ): array
+    {
+        return storefrontPage( 'catalog', $query )['listing'];
+    }
+}
+
+if ( ! function_exists( 'listedNames' ) ) {
+    /**
+     * The product names a listing shows, in order.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>  $listing  A `listing` prop.
+     *
+     * @return array<int, string>
+     */
+    function listedNames( array $listing ): array
+    {
+        return array_column( $listing['products'], 'name' );
+    }
+}
+
+if ( ! function_exists( 'filterGroup' ) ) {
+    /**
+     * One filter group of a listing, by key.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>  $listing  A `listing` prop.
+     * @param  string                $key      The group key, e.g. `attr.colour`.
+     *
+     * @return array<string, mixed>|null
+     */
+    function filterGroup( array $listing, string $key ): ?array
+    {
+        foreach ( $listing['groups'] as $group ) {
+            if ( $key === $group['key'] ) {
+                return $group;
+            }
+        }
+
+        return null;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Product page helpers (#5)
+|--------------------------------------------------------------------------
+*/
+
+if ( ! function_exists( 'engineHasBackInStock' ) ) {
+    /**
+     * Whether the installed engine takes back-in-stock signups (1.4+).
+     *
+     * @since 1.0.0
+     *
+     * @return bool
+     */
+    function engineHasBackInStock(): bool
+    {
+        return class_exists( ArtisanPackUI\Ecommerce\Services\BackInStockService::class );
     }
 }

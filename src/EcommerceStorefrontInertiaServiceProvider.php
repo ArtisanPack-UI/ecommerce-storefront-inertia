@@ -15,9 +15,24 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia;
 
+use ArtisanPackUI\Ecommerce\Models\Product as ProductModel;
+use ArtisanPackUI\Ecommerce\Registries\ProductTypeRegistry;
 use ArtisanPackUI\Ecommerce\Registries\SatelliteRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Console\Commands\InstallCommand;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\BundledForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\DigitalForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\GroupedForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\OptionsForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\PurchaseForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\SimpleForm;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\VariableForm;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware\HandleStorefrontInertiaRequests;
+use ArtisanPackUI\EcommerceStorefrontInertia\Registries\ProductFormRegistry;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCache;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -87,7 +102,25 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
     public const LANG_NAMESPACE = 'ecommerce-storefront';
 
     /**
-     * Registers the package configuration and the translations.
+     * The core purchase forms, by product type (#5).
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, class-string<PurchaseForm>>
+     */
+    public const PRODUCT_FORMS = [
+        'simple'                                => SimpleForm::class,
+        'variable'                              => VariableForm::class,
+        'grouped'                               => GroupedForm::class,
+        'bundled'                               => BundledForm::class,
+        'digital'                               => DigitalForm::class,
+        ProductFormRegistry::OPTIONS_FORM       => OptionsForm::class,
+    ];
+
+    /**
+     * Registers the package configuration, the per-request storefront
+     * services (the shopper's cart, the category paths and the page
+     * context) and the translations.
      *
      * @since 1.0.0
      *
@@ -99,6 +132,11 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
             __DIR__ . '/../config/artisanpack/ecommerce-storefront-inertia.php',
             self::CONFIG_KEY,
         );
+
+        $this->app->scoped( StorefrontCart::class );
+        $this->app->scoped( CategoryPaths::class );
+        $this->app->scoped( StorefrontContext::class );
+        $this->app->singleton( ProductFormRegistry::class );
 
         $this->registerTranslations();
     }
@@ -120,6 +158,9 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->registerCommands();
         $this->registerRoutes();
+        $this->registerCacheInvalidation();
+        $this->registerListingFilter();
+        $this->registerProductForms();
     }
 
     /**
@@ -266,5 +307,55 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         }
 
         $this->loadRoutesFrom( __DIR__ . '/../routes/storefront.php' );
+    }
+
+    /**
+     * Clears the storefront cache (category tree, facet and category
+     * counts) whenever the catalog changes ({@see StorefrontCache}).
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerCacheInvalidation(): void
+    {
+        StorefrontCache::boot();
+    }
+
+    /**
+     * Leaves products whose type package is uninstalled out of every
+     * catalog listing (`ap.ecommerce.product.listQuery`), since their pages
+     * 404. Covers the catalog, product grids, and database search.
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerListingFilter(): void
+    {
+        addFilter( 'ap.ecommerce.product.listQuery', static function ( mixed $query ): mixed {
+            return $query instanceof Builder
+                ? $query->whereIn( ( new ProductModel() )->qualifyColumn( 'type' ), app( ProductTypeRegistry::class )->keys() )
+                : $query;
+        } );
+    }
+
+    /**
+     * Registers the core purchase forms, leaving any a satellite
+     * registered first in place (#5).
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerProductForms(): void
+    {
+        $registry = $this->app->make( ProductFormRegistry::class );
+
+        foreach ( self::PRODUCT_FORMS as $type => $form ) {
+            if ( ! $registry->has( $type ) ) {
+                $registry->register( $type, $form );
+            }
+        }
     }
 }

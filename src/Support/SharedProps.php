@@ -13,14 +13,18 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia\Support;
 
+use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\LayoutPresenter;
 use Illuminate\Http\Request;
 
 /**
  * Builds the `ecommerceStorefront` shared prop (typed as `EcommerceStorefrontSharedProps`
  * in `@artisanpack-ui/ecommerce-storefront-core`).
  *
- * Feature areas add their keys here (the navigation, the cart count, the
- * currency switcher); satellites and hosts add theirs with the
+ * Besides the locale, routes and toasts it carries what the storefront
+ * layout draws around every page ({@see LayoutPresenter}: the store, the
+ * header and footer navigation, the header actions, the account and auth
+ * links, search, the cart count and the currency switcher). Feature areas
+ * add their keys here; satellites and hosts add theirs with the
  * `ap.ecommerceStorefrontInertia.sharedProps` filter.
  *
  * @package    ArtisanPack_UI
@@ -69,6 +73,7 @@ final class SharedProps
                 'account'    => self::routeGroup( StorefrontRoutes::ACCOUNT, 'dashboard' ),
             ],
             'toasts'    => Toasts::pull(),
+            ...LayoutPresenter::present( $request->user() ),
         ];
 
         /**
