@@ -101,6 +101,33 @@ describe( 'separately-added fields', function (): void {
     } );
 } );
 
+it( 'adds the product itself while its only separately-added field is hidden', function (): void {
+    $product = makeProduct( 1500, [ 'name' => 'Starter kit' ] );
+    $field   = static fn ( array $field ): array => $field + [ 'options' => [], 'rules' => [], 'required' => false, 'default' => null, 'help' => null, 'meta' => [], 'maxLength' => null, 'visibleWhen' => [], 'disables' => [], 'cards' => false, 'id' => 'f-' . $field['name'] ];
+
+    $form = new class( $product, 'options', [
+        $field( [ 'type' => 'checkbox', 'name' => 'extras', 'label' => 'Add extras', 'default' => false ] ),
+        $field( [ 'type' => 'quantity', 'name' => 'refill', 'label' => 'Refills', 'meta' => [ 'add_separately' => true, 'product_id' => $product->id ], 'visibleWhen' => [ [ 'field' => 'extras', 'in' => [ '1' ] ] ] ] ),
+    ] ) extends OptionsForm {
+        public function __construct( Product $product, string $key, private array $schema )
+        {
+            parent::__construct( $product, $key );
+        }
+
+        protected function fields(): array
+        {
+            return $this->schema;
+        }
+    };
+
+    $lines = $form->lines( [ 'quantity' => 2, 'options' => [ 'extras' => false ] ] );
+
+    expect( $form->rules( [ 'quantity' => 2, 'options' => [ 'extras' => false ] ] ) )->toHaveKey( 'quantity' )
+        ->and( $lines )->toHaveCount( 1 )
+        ->and( $lines[0] )->toMatchArray( [ 'product_id' => $product->id, 'quantity' => 2, 'field' => 'quantity' ] )
+        ->and( $form->rules( [ 'options' => [ 'extras' => true ] ] ) )->not->toHaveKey( 'quantity' );
+} );
+
 describe( 'the richer schema', function (): void {
     beforeEach( function (): void {
         if ( ! class_exists( PriceQuoteService::class ) ) {
@@ -190,5 +217,17 @@ describe( 'the richer schema', function (): void {
             ->and( $normalized->invoke( null, [ 'value' => 'a', 'price_delta' => [ 'amount' => -250, 'currency' => 'USD' ] ], 'USD' )['delta'] )->toBe( '−$2.50' )
             ->and( $normalized->invoke( null, [ 'value' => 'a', 'image' => [ 'url' => 'javascript:alert(1)' ], 'swatch' => [ 'hex' => 'red' ] ], 'USD' ) )->toMatchArray( [ 'image' => null, 'swatch' => null ] )
             ->and( $conditions->invoke( null, [ [ 'field' => 'frame', 'in' => [ 'oak', true ] ], [ 'field' => 'bad name!', 'in' => [ 'x' ] ], 'junk' ] ) )->toBe( [ [ 'field' => 'frame', 'in' => [ 'oak', '1' ] ] ] );
+    } );
+    it( 'redraws from the known fields only, without failing on an array where a choice belongs', function (): void {
+        $response = ( $this->redraw )( [ 'frame' => [ 'oak' ], 'paper' => [ 'rag' ], 'evil' => [ 'deep' => [ 'nested' => str_repeat( 'x', 50 ) ] ] ] );
+
+        expect( $response->json( 'props.values' ) )->not->toHaveKey( 'evil' )
+            ->and( array_keys( $response->json( 'props.values' ) ) )->toEqualCanonicalizing( [ 'frame', 'size', 'paper', 'mat', 'gift', 'gift_note', 'copies', 'copy_note' ] );
+    } );
+
+    it( 'refuses an oversized redraw', function (): void {
+        $this->postJson( '/shop/products/' . $this->print->slug . '/options', [ 'options' => array_fill( 0, 101, 'x' ) ] )
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors( 'options' );
     } );
 } );

@@ -20,6 +20,7 @@ use ArtisanPackUI\Ecommerce\Support\MoneyFormatter;
 use ArtisanPackUI\Ecommerce\ValueObjects\PriceQuote;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductImages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Money\Money;
 use Throwable;
@@ -81,7 +82,7 @@ class OptionsForm extends PurchaseForm
         return [
             'fields'      => array_map( static fn ( array $field ): array => array_diff_key( $field, [ 'rules' => true ] ), $fields ),
             'values'      => (object) $values,
-            'separately'  => $this->separately(),
+            'separately'  => $this->separately( $fields ),
             'reactive'    => $this->reactive(),
             'showsQuote'  => $canAdd && $this->quotesPrices() && $this->hasPricedChoices(),
             'quotedPrice' => null === $quote ? null : MoneyFormatter::formatMoney( $quote->unitPrice() ),
@@ -116,7 +117,7 @@ class OptionsForm extends PurchaseForm
     public function rules( array $input = [] ): array
     {
         return [
-            ...( $this->separately() ? [] : parent::rules( $input ) ),
+            ...( $this->separately( $this->visibleFields( $this->values( $input ) ) ) ? [] : parent::rules( $input ) ),
             'options' => [ 'nullable', 'array' ],
             ...$this->validation( $input )[0],
         ];
@@ -165,7 +166,7 @@ class OptionsForm extends PurchaseForm
         $values = $this->values( $input );
         $fields = $this->visibleFields( $values );
 
-        if ( ! $this->separately() ) {
+        if ( ! $this->separately( $fields ) ) {
             return [ [
                 'product_id' => (int) $this->product->id,
                 'variant_id' => null,
@@ -233,6 +234,9 @@ class OptionsForm extends PurchaseForm
     /**
      * The values to work from: the posted `options` over the defaults.
      *
+     * Only the fields' own names are read from the posted options, so
+     * anything else the client sends is dropped rather than echoed back.
+     *
      * @since 1.0.0
      *
      * @param  array<string, mixed>  $state  Page state or submitted fields.
@@ -241,15 +245,20 @@ class OptionsForm extends PurchaseForm
      */
     protected function values( array $state ): array
     {
+        $posted = is_array( $state['options'] ?? null ) ? $state['options'] : [];
         $values = [];
 
         foreach ( $this->fields() as $field ) {
-            if ( 'info' !== $field['type'] ) {
-                data_set( $values, $field['name'], $field['default'] ?? ( 'checkbox' === $field['type'] ? false : null ) );
+            if ( 'info' === $field['type'] ) {
+                continue;
             }
+
+            $default = $field['default'] ?? ( 'checkbox' === $field['type'] ? false : null );
+
+            data_set( $values, $field['name'], Arr::has( $posted, $field['name'] ) ? Arr::get( $posted, $field['name'] ) : $default );
         }
 
-        return is_array( $state['options'] ?? null ) ? array_replace_recursive( $values, $state['options'] ) : $values;
+        return $values;
     }
 
     /**
@@ -267,7 +276,7 @@ class OptionsForm extends PurchaseForm
         foreach ( $fields as $field ) {
             $value = data_get( $values, $field['name'] );
 
-            if ( null === $value || '' === $value || [] === $field['options'] ) {
+            if ( ! is_scalar( $value ) || '' === $value || [] === $field['options'] ) {
                 continue;
             }
 
@@ -282,15 +291,20 @@ class OptionsForm extends PurchaseForm
     }
 
     /**
-     * Whether every field adds its own line.
+     * Whether the fields add their own lines instead of one line for the
+     * product. Adding to the cart looks at the visible fields only, as the
+     * Livewire form did, so a hidden separately-added field doesn't stop
+     * the product itself from being added.
      *
      * @since 1.0.0
      *
+     * @param  array<int, array<string, mixed>>|null  $fields  The fields to check; every field when null.
+     *
      * @return bool
      */
-    protected function separately(): bool
+    protected function separately( ?array $fields = null ): bool
     {
-        return [] !== array_filter( $this->fields(), static fn ( array $field ): bool => (bool) ( $field['meta']['add_separately'] ?? false ) );
+        return [] !== array_filter( $fields ?? $this->fields(), static fn ( array $field ): bool => (bool) ( $field['meta']['add_separately'] ?? false ) );
     }
 
     /**

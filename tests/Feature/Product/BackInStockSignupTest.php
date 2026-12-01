@@ -136,3 +136,9 @@ it( 'takes no signup while a choice is missing, for a product in stock, or when 
 
     expect( BackInStockSubscription::query()->count() )->toBe( 0 );
 } );
+
+it( 'refuses an array email with a validation error, not a server error', function (): void {
+    ( $this->notify )( $this->mug, [ 'email' => [ 'sam@example.com' ] ] )->assertSessionHasErrors( 'email' );
+
+    expect( BackInStockSubscription::query()->count() )->toBe( 0 );
+} );

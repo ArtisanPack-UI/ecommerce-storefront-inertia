@@ -209,36 +209,7 @@ final class ProductPagePresenter
      */
     public static function sections( Product $product, Request $request ): array
     {
-        /**
-         * Filters the sections below the product summary: `key => [ component,
-         * position, params ]`, where `component` is a client component key
-         * (from -core's `productSections` registry) and `params` its props.
-         *
-         * @since 1.0.0
-         *
-         * @hook ap.ecommerceStorefrontInertia.product.sections
-         *
-         * @param  array<string, array<string, mixed>>  $sections  The sections.
-         * @param  Product                              $product   The product.
-         *
-         * @return array<string, array<string, mixed>>
-         */
-        $filtered = applyFilters( 'ap.ecommerceStorefrontInertia.product.sections', self::defaultSections(), $product );
-        $sections = [];
-
-        foreach ( is_array( $filtered ) ? $filtered : [] as $key => $section ) {
-            if ( ! is_string( $key ) || ! is_array( $section ) || ! is_string( $section['component'] ?? null ) || '' === $section['component'] ) {
-                continue;
-            }
-
-            $sections[ $key ] = [
-                'component' => $section['component'],
-                'position'  => is_int( $section['position'] ?? null ) ? $section['position'] : 100,
-                'params'    => self::plain( is_array( $section['params'] ?? null ) ? $section['params'] : [] ),
-            ];
-        }
-
-        uasort( $sections, static fn ( array $a, array $b ): int => $a['position'] <=> $b['position'] );
+        $sections = self::filteredSections( $product );
 
         $list = [];
 
@@ -323,6 +294,29 @@ final class ProductPagePresenter
         }
 
         return is_string( $notice ) && 1 === preg_match( '/^[A-Za-z0-9_.:-]+$/', $notice ) ? [ 'component' => $notice ] : null;
+    }
+
+    /**
+     * Whether the product page shows the reviews section, the only place
+     * shoppers can file a review (a host that drops it with the
+     * `product.sections` filter turns review submission off too, as
+     * removing Livewire's `Reviews` component did).
+     *
+     * @since 1.0.0
+     *
+     * @param  Product  $product  The product.
+     *
+     * @return bool
+     */
+    public static function showsReviews( Product $product ): bool
+    {
+        foreach ( self::filteredSections( $product ) as $section ) {
+            if ( self::REVIEWS_SECTION === $section['component'] ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -555,5 +549,51 @@ final class ProductPagePresenter
         }
 
         return $plain;
+    }
+
+    /**
+     * The sections from the `product.sections` filter, cleaned and sorted by
+     * position.
+     *
+     * @since 1.0.0
+     *
+     * @param  Product  $product  The product.
+     *
+     * @return array<string, array{component: string, position: int, params: array<string, mixed>}>
+     */
+    private static function filteredSections( Product $product ): array
+    {
+        /**
+         * Filters the sections below the product summary: `key => [ component,
+         * position, params ]`, where `component` is a client component key
+         * (from -core's `productSections` registry) and `params` its props.
+         *
+         * @since 1.0.0
+         *
+         * @hook ap.ecommerceStorefrontInertia.product.sections
+         *
+         * @param  array<string, array<string, mixed>>  $sections  The sections.
+         * @param  Product                              $product   The product.
+         *
+         * @return array<string, array<string, mixed>>
+         */
+        $filtered = applyFilters( 'ap.ecommerceStorefrontInertia.product.sections', self::defaultSections(), $product );
+        $sections = [];
+
+        foreach ( is_array( $filtered ) ? $filtered : [] as $key => $section ) {
+            if ( ! is_string( $key ) || ! is_array( $section ) || ! is_string( $section['component'] ?? null ) || '' === $section['component'] ) {
+                continue;
+            }
+
+            $sections[ $key ] = [
+                'component' => $section['component'],
+                'position'  => is_int( $section['position'] ?? null ) ? $section['position'] : 100,
+                'params'    => self::plain( is_array( $section['params'] ?? null ) ? $section['params'] : [] ),
+            ];
+        }
+
+        uasort( $sections, static fn ( array $a, array $b ): int => $a['position'] <=> $b['position'] );
+
+        return $sections;
     }
 }

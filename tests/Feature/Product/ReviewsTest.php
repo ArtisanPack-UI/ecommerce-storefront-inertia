@@ -293,3 +293,41 @@ it( 'rate limits submissions', function (): void {
 it( 'is a 404 for a hidden product', function (): void {
     submitReview( Product::factory()->draft()->create(), [ 'rating' => 4, 'author_name' => 'Dee', 'author_email' => 'dee@example.test' ] )->assertNotFound();
 } );
+
+it( 'is a 404 when the reviews section is removed with the product.sections filter', function (): void {
+    $product = makeProduct();
+
+    addFilter( 'ap.ecommerceStorefrontInertia.product.sections', static function ( array $sections ): array {
+        unset( $sections['reviews'] );
+
+        return $sections;
+    } );
+
+    try {
+        submitReview( $product, [ 'rating' => 4, 'author_name' => 'Dee', 'author_email' => 'dee@example.test' ] )->assertNotFound();
+    } finally {
+        removeAllFilters( 'ap.ecommerceStorefrontInertia.product.sections' );
+    }
+
+    expect( ProductReview::query()->count() )->toBe( 0 );
+} );
+
+it( 'refuses an ineligible shopper before checking the fields', function (): void {
+    config()->set( 'artisanpack.ecommerce.reviews.allow_guests', false );
+
+    submitReview( makeProduct(), [] )
+        ->assertSessionHasErrors( [ 'review' => 'Sign in to review this product.' ] )
+        ->assertSessionDoesntHaveErrors( [ 'rating', 'author_name', 'author_email' ] );
+} );
+
+it( 'answers a hidden product with a 404 even when the fields are missing', function (): void {
+    submitReview( Product::factory()->draft()->create(), [] )->assertNotFound();
+} );
+
+it( 'files an array in the honeypot as spam instead of failing', function (): void {
+    submitReview( makeProduct(), [ 'rating' => 4, 'author_name' => 'Dee', 'author_email' => 'dee@example.test', ReviewService::honeypotField() => [ 'x' ] ] )
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    expect( ProductReview::query()->sole()->status )->not->toBe( 'approved' );
+} );

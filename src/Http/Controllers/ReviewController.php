@@ -18,8 +18,8 @@ use ArtisanPackUI\Ecommerce\Models\ProductReview;
 use ArtisanPackUI\Ecommerce\Services\CustomerService;
 use ArtisanPackUI\Ecommerce\Services\ReviewService;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Requests\StoreReviewRequest;
-use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ProductPagePresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ReviewsPresenter;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductViewGuard;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRateLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
@@ -66,15 +66,9 @@ class ReviewController extends Controller
      */
     public function store( StoreReviewRequest $request, string $product ): RedirectResponse
     {
-        $model = ProductPagePresenter::find( $product );
+        ProductViewGuard::skipNext();
 
-        abort_if( null === $model, 404 );
-
-        $eligibility = ReviewsPresenter::eligibility( $model );
-
-        if ( ! $eligibility->allowed ) {
-            throw ValidationException::withMessages( [ 'review' => ReviewsPresenter::reasonMessage( (string) $eligibility->reason ) ] );
-        }
+        $model = $request->product();
 
         $user     = $request->user();
         $guest    = null === $user;
@@ -84,7 +78,8 @@ class ReviewController extends Controller
             throw ValidationException::withMessages( [ 'review' => ReviewsPresenter::reasonMessage( ReviewsPresenter::CUSTOMER_UNAVAILABLE ) ] );
         }
 
-        $isSpam     = '' !== trim( (string) $request->input( ReviewService::honeypotField(), '' ) );
+        $honeypot   = $request->input( ReviewService::honeypotField(), '' );
+        $isSpam     = ! is_string( $honeypot ) || '' !== trim( $honeypot );
         $attributes = $this->attributes( $request->validated(), $guest );
         $refused    = null;
         $retryAfter = null;

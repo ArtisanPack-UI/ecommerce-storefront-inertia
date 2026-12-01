@@ -19,6 +19,7 @@ use ArtisanPackUI\Ecommerce\Models\ProductAttribute;
 use ArtisanPackUI\Ecommerce\Models\ProductAttributeValue;
 use ArtisanPackUI\Ecommerce\Models\ProductTag;
 use ArtisanPackUI\Ecommerce\Support\MoneyFormatter;
+use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\OptionsPresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ProductCardPresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductImages;
@@ -1748,11 +1749,13 @@ class CatalogListing
             foreach ( $universe[ $key ] as $row ) {
                 $count     = $counts[ $row['value'] ] ?? 0;
                 $isChosen  = in_array( $row['value'], $selected, true );
+                $swatch    = OptionsPresenter::swatch( $swatches[ $key ][ $row['value'] ] ?? null );
                 $options[] = [
                     'value'    => $row['value'],
                     'label'    => '' !== $row['label'] ? $row['label'] : $row['value'],
                     'count'    => $count,
-                    'swatch'   => $swatches[ $key ][ $row['value'] ] ?? null,
+                    'color'    => $swatch['color'],
+                    'image'    => $swatch['image'],
                     'selected' => $isChosen,
                     'disabled' => 0 === $count && ! $isChosen,
                 ];
@@ -1921,7 +1924,8 @@ class CatalogListing
                 'value'    => (string) $optionValue,
                 'label'    => $option['label'],
                 'count'    => $option['count'],
-                'swatch'   => null,
+                'color'    => null,
+                'image'    => null,
                 'selected' => $selected,
                 'disabled' => 0 === $option['count'] && ! $selected,
             ];

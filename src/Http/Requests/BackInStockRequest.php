@@ -116,10 +116,18 @@ class BackInStockRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $own = app( StorefrontCart::class )->customer()?->email ?? $this->user()?->email ?? null;
+        $own   = app( StorefrontCart::class )->customer()?->email ?? $this->user()?->email ?? null;
+        $typed = $this->input( 'email' );
 
-        $this->merge( [
-            'email' => is_string( $own ) && '' !== trim( $own ) ? trim( $own ) : trim( (string) $this->input( 'email', '' ) ),
-        ] );
+        if ( is_string( $own ) && '' !== trim( $own ) ) {
+            $this->merge( [ 'email' => trim( $own ) ] );
+
+            return;
+        }
+
+        // A non-string email (an array) is left for the rules to refuse.
+        if ( is_string( $typed ) || null === $typed ) {
+            $this->merge( [ 'email' => trim( (string) $typed ) ] );
+        }
     }
 }

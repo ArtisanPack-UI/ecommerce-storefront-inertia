@@ -50,14 +50,13 @@ final class OptionsPresenter
         $items = [];
 
         foreach ( array_filter( $options, 'is_array' ) as $option ) {
-            $swatch = is_string( $option['swatch'] ?? null ) ? trim( $option['swatch'] ) : '';
-            $color  = 1 === preg_match( '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $swatch ) ? $swatch : null;
+            $swatch = self::swatch( $option['swatch'] ?? null );
 
             $items[] = [
                 'value'    => (string) ( $option['value'] ?? '' ),
                 'label'    => (string) ( $option['label'] ?? $option['value'] ?? '' ),
-                'color'    => $color,
-                'image'    => null === $color && '' !== $swatch ? ProductImages::safeUrl( $swatch ) : null,
+                'color'    => $swatch['color'],
+                'image'    => $swatch['image'],
                 'count'    => is_int( $option['count'] ?? null ) ? $option['count'] : null,
                 'meta'     => self::text( $option, 'meta' ),
                 'selected' => (bool) ( $option['selected'] ?? false ),
@@ -68,6 +67,29 @@ final class OptionsPresenter
         }
 
         return $items;
+    }
+
+    /**
+     * A stored swatch made safe for the client: a hex colour (`#rgb` or
+     * `#rrggbb`), or else an image URL that passes
+     * {@see ProductImages::safeUrl()}, as Livewire's `Swatches` component
+     * allowed. Anything else (CSS, `javascript:` or `data:` URLs) is dropped.
+     *
+     * @since 1.0.0
+     *
+     * @param  mixed  $swatch  The stored swatch.
+     *
+     * @return array{color: string|null, image: string|null}
+     */
+    public static function swatch( mixed $swatch ): array
+    {
+        $swatch = is_string( $swatch ) ? trim( $swatch ) : '';
+        $color  = 1 === preg_match( '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $swatch ) ? $swatch : null;
+
+        return [
+            'color' => $color,
+            'image' => null === $color && '' !== $swatch ? ProductImages::safeUrl( $swatch ) : null,
+        ];
     }
 
     /**

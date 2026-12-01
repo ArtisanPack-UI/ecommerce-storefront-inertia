@@ -103,16 +103,16 @@ Every storefront route sits under `storefront.route_prefix`, is named under `sto
 |---|---|---|---|
 | GET | `/shop` | `artisanpack.ecommerce.storefront.catalog` | `EcommerceStorefront/Catalog/Index` |
 | POST | `/shop/currency` | `artisanpack.ecommerce.storefront.currency` | Switches the shopper's currency (`currency`), re-pricing the cart (`ecommerce.cart.mutate` limiter), and goes back with a toast. |
-| GET | `/shop/address-format?country=US` | `artisanpack.ecommerce.storefront.address-format` | JSON: a country's address format (`StorefrontAddressFormat`), for the address form. |
+| GET | `/shop/address-format?country=US` | `artisanpack.ecommerce.storefront.address-format` | JSON: a country's address format (`StorefrontAddressFormat`), for the address form. A `country` that isn't a two-letter code gets the generic format. |
 | GET | `/shop/category/{path}` | `artisanpack.ecommerce.storefront.category` | `EcommerceStorefront/Catalog/CategoryShow`. `{path}` is the slug chain (`clothing/shirts`); another chain ending in a known slug redirects (301) to the canonical one, keeping the query string; an unknown slug is a 404. |
 | GET | `/shop/tag/{tag}` | `artisanpack.ecommerce.storefront.tag` | `EcommerceStorefront/Catalog/TagShow`; an unknown slug is a 404. |
 | GET | `/shop/search?q=` | `artisanpack.ecommerce.storefront.search` | `EcommerceStorefront/Search/Index`, sent with `X-Robots-Tag: noindex, follow`. Each search counts against the engine's `ecommerce.catalog.read` limit. |
 | GET | `/shop/search/suggest?q=` | `artisanpack.ecommerce.storefront.search.suggest` | JSON: the header search box's suggestions (`StorefrontHeaderSearchResults`); counts against `ecommerce.catalog.read`. |
 | GET | `/shop/products/{product}` | `artisanpack.ecommerce.storefront.product` | `EcommerceStorefront/Product/Show` (`?variant=`, `?review-rating=`, `?reviews-page=`); a hidden product or one whose type is uninstalled is a 404. |
 | POST | `/shop/products/{product}/cart` | `artisanpack.ecommerce.storefront.product.add` | Adds what the purchase form chose (the form's own fields, validated by its rules; `ecommerce.cart.mutate` limiter) and goes back with the `cart.after_add` feedback. |
-| POST | `/shop/products/{product}/options` | `artisanpack.ecommerce.storefront.product.options` | JSON: the purchase form redrawn for the posted state (`options`, or `selected` and `changed`): `{ component, props }`. |
+| POST | `/shop/products/{product}/options` | `artisanpack.ecommerce.storefront.product.options` | JSON: the purchase form redrawn for the posted state (`options`, or `selected` and `changed`): `{ component, props }`. At most 100 entries each in `options` and `selected`; only the form's own fields come back in `values`. |
 | POST | `/shop/products/{product}/notify` | `artisanpack.ecommerce.storefront.product.notify` | The back-in-stock signup (`email`, and `variant_id` / `selected` for a variant; `ecommerce.backInStock.subscribe` limiter). |
-| POST | `/shop/products/{product}/reviews` | `artisanpack.ecommerce.storefront.product.reviews.store` | Files a review (`rating`, `title`, `body`, and for guests `author_name`, `author_email`; `ecommerce.review.submit` limiter). A refusal lands on `review`. |
+| POST | `/shop/products/{product}/reviews` | `artisanpack.ecommerce.storefront.product.reviews.store` | Files a review (`rating`, `title`, `body`, and for guests `author_name`, `author_email`; `ecommerce.review.submit` limiter). A refusal lands on `review`. A hidden product, or one whose page leaves out the reviews section (`product.sections`), is a 404; an ineligible shopper is refused on `review` before the fields are checked. |
 | POST | `/shop/cart/add` | `artisanpack.ecommerce.storefront.cart.add` | A product card's quick add (`product_id`, optional `quantity`); goes back with the `cart.after_add` feedback or an error toast. |
 | GET | `/shop/recently-viewed` | `artisanpack.ecommerce.storefront.recently-viewed` | JSON: the shopper's recently viewed products (`StorefrontRecentlyViewed`); `product`, `limit`, `columns`, `heading`. |
 
@@ -153,7 +153,7 @@ All under `ArtisanPackUI\EcommerceStorefrontInertia`.
 | `Inertia\Presenters\ProductCardPresenter` | `present( $product, $currency, $price, $stock, $quickAdd, $headingLevel )`, `fields()`, `relations()`, `quickAddable( $product )`, `FILTER` |
 | `Inertia\Presenters\CategoryGridPresenter` | `present( $parent, $limit, $columns, $showCounts, $showImages, $heading )` |
 | `Inertia\Presenters\GalleryPresenter` | `present( $images, $name, $active, $thumbnails, $zoom )` |
-| `Inertia\Presenters\OptionsPresenter` | `swatches( $options )`, `chosenLabel( $swatches )`, `choiceCards( $options )`, `selectOptions( $options, $valueKey, $labelKey )` |
+| `Inertia\Presenters\OptionsPresenter` | `swatches( $options )`, `swatch( $swatch )` (a stored swatch as a safe `{ color, image }`), `chosenLabel( $swatches )`, `choiceCards( $options )`, `selectOptions( $options, $valueKey, $labelKey )` |
 | `Inertia\Presenters\AddressPresenter` | `present( $address, $showPhone )` |
 | `Inertia\Presenters\AddressFormPresenter` | `present( $country, $withName, $requireName )`, `fields()`, `format( $country )`, `FIELDS` |
 | `Inertia\Presenters\PriceRangePresenter` | `present( $min, $max, $currency, $step, $from, $to )` |
@@ -163,8 +163,9 @@ All under `ArtisanPackUI\EcommerceStorefrontInertia`.
 | `Inertia\Presenters\Catalog\ProductGridPresenter` | `present( $options )`: a fixed product grid for blocks (`source`, `category`, `tag`, `ids`, `sort`, `limit`, `columns`, `showPrice`, `showRating`, `showAddToCart`, `heading`); `SOURCES`, `SORTS`, `MAX_LIMIT` |
 | `Inertia\Presenters\Catalog\HeaderSearchPresenter` | `present( $term )`: the header search suggestions; `highlight( $text, $term )`, `MIN_LENGTH`, `LIMIT` |
 | `Support\SafeHtml` | `clean( $html )`: rich text (category and product descriptions, filtered HTML) through `kses()` with the storefront's allow list |
+| `Support\ProductViewGuard` | `shouldRecord( $request )`: whether a product page request records a view (not partial reloads, prefetches, same-page query visits or the load after a write); `skipNext()`, `SESSION_KEY` |
 | `Support\DisplayData` | `for( $product )`: a copy of a product with its display relations loaded |
-| `Inertia\Presenters\ProductPagePresenter` | `present( $product, $request )`, `find( $slug )`, `variant( $product, $value )`, `sections( $product, $request )`, `related( $product, $sections )`, `soldOut( $product, $variant, $form )`, `defaultSections()` |
+| `Inertia\Presenters\ProductPagePresenter` | `present( $product, $request )`, `find( $slug )`, `variant( $product, $value )`, `sections( $product, $request )`, `showsReviews( $product )`, `related( $product, $sections )`, `soldOut( $product, $variant, $form )`, `defaultSections()` |
 | `Inertia\Presenters\ReviewsPresenter` | `present( $product, $request )`, `eligibility( $product )`, `reasonMessage( $reason )`, `normalizedRating( $value )`, `perPage()`, `PAGE_NAME`, `RATING_PARAMETER` |
 | `Inertia\Presenters\RelatedProductsPresenter` | `present( $product, $type, $limit, $heading, $columns )`, `heading( $type )` |
 | `Inertia\Presenters\RecentlyViewedPresenter` | `present( $product, $limit, $columns, $heading )`, `MAX_IDS` |

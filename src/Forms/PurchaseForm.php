@@ -47,6 +47,15 @@ use Money\Money;
 abstract class PurchaseForm
 {
     /**
+     * The product with its display relations, once loaded.
+     *
+     * @since 1.0.0
+     *
+     * @var Product|null
+     */
+    protected ?Product $displayProduct = null;
+
+    /**
      * Creates the form for a product.
      *
      * @since 1.0.0
@@ -461,7 +470,8 @@ abstract class PurchaseForm
     }
 
     /**
-     * A copy of the product with what pricing and stock read loaded.
+     * A copy of the product with what pricing and stock read loaded,
+     * loaded once per form.
      *
      * @since 1.0.0
      *
@@ -469,7 +479,7 @@ abstract class PurchaseForm
      */
     protected function displayProduct(): Product
     {
-        return ( clone $this->product )->loadMissing( Product::displayRelations() );
+        return $this->displayProduct ??= ( clone $this->product )->loadMissing( Product::displayRelations() );
     }
 
     /**

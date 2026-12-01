@@ -18,6 +18,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Http\Requests\AddToCartRequest;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Requests\QuickAddRequest;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ProductCardPresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\CartAdditions;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductViewGuard;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\Toasts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
@@ -52,6 +53,8 @@ class CartAddController extends Controller
      */
     public function add( AddToCartRequest $request ): RedirectResponse
     {
+        ProductViewGuard::skipNext();
+
         $form   = $request->purchaseForm();
         $result = CartAdditions::add( $form->lines( $request->validated() ) );
 
@@ -79,6 +82,8 @@ class CartAddController extends Controller
      */
     public function quickAdd( QuickAddRequest $request ): RedirectResponse
     {
+        ProductViewGuard::skipNext();
+
         $productId = (int) $request->validated( 'product_id' );
         $product   = Product::query()->storefrontVisible()->find( $productId );
 

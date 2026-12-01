@@ -18,6 +18,7 @@ use ArtisanPackUI\Ecommerce\Models\Customer;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ProductPagePresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Registries\ProductFormRegistry;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductViewGuard;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,15 @@ use Throwable;
 class ProductController extends Controller
 {
     /**
+     * The most entries the form redraw takes in `options` or `selected`.
+     *
+     * @since 1.0.0
+     *
+     * @var int
+     */
+    public const MAX_STATE_ENTRIES = 100;
+
+    /**
      * The product page.
      *
      * @since 1.0.0
@@ -61,7 +71,7 @@ class ProductController extends Controller
 
         app( StorefrontContext::class )->setPage( 'product' )->setProduct( $model );
 
-        if ( null === $request->header( 'X-Inertia-Partial-Component' ) ) {
+        if ( ProductViewGuard::shouldRecord( $request ) ) {
             try {
                 ProductViews::record( $model, Customer::forUser( $request->user() ) );
             } catch ( Throwable $exception ) {
@@ -93,8 +103,8 @@ class ProductController extends Controller
         abort_if( null === $form, 404 );
 
         $state = $request->validate( [
-            'options'    => [ 'nullable', 'array' ],
-            'selected'   => [ 'nullable', 'array' ],
+            'options'    => [ 'nullable', 'array', 'max:' . self::MAX_STATE_ENTRIES ],
+            'selected'   => [ 'nullable', 'array', 'max:' . self::MAX_STATE_ENTRIES ],
             'variant_id' => [ 'nullable' ],
             'changed'    => [ 'nullable', 'integer' ],
         ] );

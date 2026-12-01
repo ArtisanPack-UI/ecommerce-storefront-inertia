@@ -117,6 +117,55 @@ it( 'fires the product viewed hook once per visit with the signed-in customer, n
     expect( $seen )->toBe( [ [ $product->id, null ] ] );
 } );
 
+it( 'leaves prefetches, same-page query visits and the load after a write uncounted', function (): void {
+    $seen = 0;
+
+    addAction( 'ap.ecommerce.product.viewed', static function () use ( &$seen ): void {
+        $seen++;
+    } );
+
+    $product = makeProduct();
+    $url     = productUrl( $product );
+
+    $this->get( $url, [ 'Purpose' => 'prefetch' ] )->assertOk();
+    $this->get( $url, [ 'Sec-Purpose' => 'prefetch;prerender' ] )->assertOk();
+
+    expect( $seen )->toBe( 0 );
+
+    $this->get( $url )->assertOk();
+
+    expect( $seen )->toBe( 1 );
+
+    $this->get( $url . '?reviews-page=2', [ 'X-Inertia' => 'true', 'Referer' => $url ] )->assertOk();
+
+    expect( $seen )->toBe( 1 );
+
+    $this->post( route( 'artisanpack.ecommerce.storefront.cart.add' ), [ 'product_id' => $product->id ], [ 'Referer' => $url ] )->assertRedirect( $url );
+    $this->get( $url )->assertOk();
+
+    expect( $seen )->toBe( 1 );
+
+    $this->get( $url )->assertOk();
+
+    expect( $seen )->toBe( 2 );
+} );
+
+it( 'counts an Inertia visit from another page', function (): void {
+    $seen = 0;
+
+    addAction( 'ap.ecommerce.product.viewed', static function () use ( &$seen ): void {
+        $seen++;
+    } );
+
+    $product = makeProduct();
+
+    $this->withHeaders( [ 'X-Inertia' => 'true', 'Referer' => route( 'artisanpack.ecommerce.storefront.catalog' ) ] )
+        ->get( productUrl( $product ) )
+        ->assertOk();
+
+    expect( $seen )->toBe( 1 );
+} );
+
 it( 'keeps rendering when a viewed listener fails', function (): void {
     addAction( 'ap.ecommerce.product.viewed', static function (): void {
         throw new RuntimeException( 'Listener down.' );

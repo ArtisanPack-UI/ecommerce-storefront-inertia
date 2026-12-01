@@ -4,7 +4,9 @@ declare( strict_types=1 );
 
 use ArtisanPackUI\Ecommerce\Models\Cart;
 use ArtisanPackUI\Ecommerce\Models\Product;
+use ArtisanPackUI\EcommerceStorefrontInertia\Forms\SimpleForm;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function addUrl( Product $product ): string
@@ -164,4 +166,18 @@ it( 'sends extra row actions from the filter and drops anything that is not a co
 
     $this->get( route( 'artisanpack.ecommerce.storefront.product', [ 'product' => $product->slug ] ) )
         ->assertInertia( fn ( Assert $page ) => $page->where( 'form.props.actions', [ 'wishlist' ] ) );
+} );
+
+it( 'loads the product\'s display relations once per form', function (): void {
+    $form = new SimpleForm( makeProduct(), 'simple' );
+    $load = new ReflectionMethod( SimpleForm::class, 'displayProduct' );
+
+    DB::enableQueryLog();
+
+    $first   = $load->invoke( $form );
+    $queries = count( DB::getQueryLog() );
+    $second  = $load->invoke( $form );
+
+    expect( $second )->toBe( $first )
+        ->and( count( DB::getQueryLog() ) )->toBe( $queries );
 } );

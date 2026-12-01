@@ -89,9 +89,26 @@ it( 'sends every filter group with facet counts and its query parameter', functi
     ] )
         ->and( filterGroup( $listing, 'in_stock' )['count'] )->toBe( 3 )
         ->and( filterGroup( $listing, 'on_sale' )['count'] )->toBe( 1 )
-        ->and( array_column( filterGroup( $listing, 'attr.colour' )['options'], 'swatch', 'value' ) )->toMatchArray( [ 'red' => '#ff0000' ] )
+        ->and( array_column( filterGroup( $listing, 'attr.colour' )['options'], 'color', 'value' ) )->toMatchArray( [ 'red' => '#ff0000' ] )
         ->and( array_column( filterGroup( $listing, 'tag' )['options'], 'label' ) )->toContain( 'Summer' )
         ->and( filterGroup( $listing, 'price' ) )->toMatchArray( [ 'min' => 3000, 'max' => 9000, 'step' => 100, 'currency' => 'USD', 'from' => null, 'to' => null ] );
+} );
+
+it( 'sends attribute swatches only as a hex colour or a safe image URL', function (): void {
+    $pattern = makeProduct( 4500, [ 'name' => 'Pattern scarf' ] );
+    $sneaky  = makeProduct( 4500, [ 'name' => 'Sneaky scarf' ] );
+    $script  = makeProduct( 4500, [ 'name' => 'Script scarf' ] );
+
+    giveCatalogAttribute( $pattern, 'finish', 'Finish', 'tartan', 'Tartan', 'https://cdn.example.test/tartan.png' );
+    giveCatalogAttribute( $sneaky, 'finish', 'Finish', 'css', 'CSS', 'red;background-image:url(https://tracker.test/x)' );
+    giveCatalogAttribute( $script, 'finish', 'Finish', 'js', 'JS', 'javascript:alert(1)' );
+
+    $options = collect( filterGroup( catalogListing(), 'attr.finish' )['options'] )->keyBy( 'value' );
+
+    expect( $options['tartan'] )->toMatchArray( [ 'color' => null, 'image' => 'https://cdn.example.test/tartan.png' ] )
+        ->and( $options['css'] )->toMatchArray( [ 'color' => null, 'image' => null ] )
+        ->and( $options['js'] )->toMatchArray( [ 'color' => null, 'image' => null ] )
+        ->and( $options['tartan'] )->not->toHaveKey( 'swatch' );
 } );
 
 it( 'filters the shopper\'s example: size 42, under $80, in stock', function (): void {

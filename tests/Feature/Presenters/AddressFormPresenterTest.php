@@ -87,8 +87,8 @@ it( 'answers the address-format JSON route', function (): void {
         ->assertJsonPath( 'country', null );
 } );
 
-it( 'refuses a country that isn\'t a two-letter code', function ( mixed $country ): void {
-    $this->getJson( route( 'artisanpack.ecommerce.storefront.address-format', [ 'country' => $country ] ) )
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors( 'country' );
-} )->with( [ 'USA', '1', '<x>' ] );
+it( 'answers a country that isn\'t a two-letter code with the generic format, even from a plain fetch', function ( mixed $country ): void {
+    $this->get( route( 'artisanpack.ecommerce.storefront.address-format', [ 'country' => $country ] ) )
+        ->assertOk()
+        ->assertJsonPath( 'country', null );
+} )->with( [ 'too long' => 'USA', 'digit' => '1', 'markup' => '<x>', 'array' => [ [ 'US' ] ] ] );

@@ -37,16 +37,20 @@ class AddressFormatController extends Controller
      *
      * @since 1.0.0
      *
+     * A `country` that isn't an ISO 3166-1 alpha-2 code (an array, the
+     * wrong length) gets the generic format, the one a form shows before a
+     * country is chosen, rather than a validation redirect a `fetch()`
+     * couldn't read.
+     *
      * @param  Request  $request  The request (`country`, an ISO 3166-1 alpha-2 code).
      *
      * @return JsonResponse
      */
     public function show( Request $request ): JsonResponse
     {
-        $validated = $request->validate( [
-            'country' => [ 'nullable', 'string', 'regex:/^[A-Za-z]{2}$/' ],
-        ] );
+        $country = $request->query( 'country' );
+        $country = is_string( $country ) && 1 === preg_match( '/^[A-Za-z]{2}$/', $country ) ? $country : null;
 
-        return response()->json( AddressFormPresenter::format( $validated['country'] ?? null ) );
+        return response()->json( AddressFormPresenter::format( $country ) );
     }
 }

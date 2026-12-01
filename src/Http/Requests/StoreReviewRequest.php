@@ -13,12 +13,21 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia\Http\Requests;
 
+use ArtisanPackUI\Ecommerce\Models\Product;
+use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ProductPagePresenter;
+use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ReviewsPresenter;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 
 /**
  * A product review: a 1–5 `rating`, an optional `title` and `body`, and
  * for guests `author_name` and `author_email`. The rules and messages are
  * the Livewire reviews form's.
+ *
+ * Before the rules run, the product is resolved (a hidden or unknown slug,
+ * or a page without the reviews section, is a 404) and the shopper's
+ * eligibility is checked, so a shopper who can't review gets the real
+ * refusal rather than field errors, as the Livewire form did.
  *
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
@@ -28,7 +37,40 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreReviewRequest extends FormRequest
 {
     /**
-     * Anyone may try (eligibility is checked by the controller).
+     * The product, once resolved.
+     *
+     * @since 1.0.0
+     *
+     * @var Product|null
+     */
+    protected ?Product $product = null;
+
+    /**
+     * The product being reviewed.
+     *
+     * Aborts with a 404 for a hidden or unknown product, or one whose page
+     * leaves out the reviews section.
+     *
+     * @since 1.0.0
+     *
+     * @return Product
+     */
+    public function product(): Product
+    {
+        if ( null !== $this->product ) {
+            return $this->product;
+        }
+
+        $slug    = $this->route( 'product' );
+        $product = is_string( $slug ) ? ProductPagePresenter::find( $slug ) : null;
+
+        abort_if( null === $product || ! ProductPagePresenter::showsReviews( $product ), 404 );
+
+        return $this->product = $product;
+    }
+
+    /**
+     * Anyone may try (eligibility is checked before the rules).
      *
      * @since 1.0.0
      *
@@ -84,5 +126,24 @@ class StoreReviewRequest extends FormRequest
             'author_email.email'    => __( 'Enter a valid email address.' ),
             'author_email.max'      => __( 'Enter a valid email address.' ),
         ];
+    }
+
+    /**
+     * Resolves the product and refuses an ineligible shopper before the
+     * rules run.
+     *
+     * @since 1.0.0
+     *
+     * @throws ValidationException When the shopper may not review the product.
+     *
+     * @return void
+     */
+    protected function prepareForValidation(): void
+    {
+        $eligibility = ReviewsPresenter::eligibility( $this->product() );
+
+        if ( ! $eligibility->allowed ) {
+            throw ValidationException::withMessages( [ 'review' => ReviewsPresenter::reasonMessage( (string) $eligibility->reason ) ] );
+        }
     }
 }

@@ -15,6 +15,7 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers;
 
 use ArtisanPackUI\Ecommerce\Services\BackInStockService;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Requests\BackInStockRequest;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductViewGuard;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRateLimits;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +62,8 @@ class BackInStockController extends Controller
      */
     public function store( BackInStockRequest $request ): RedirectResponse
     {
+        ProductViewGuard::skipNext();
+
         $form  = $request->purchaseForm();
         $input = $request->validated();
 

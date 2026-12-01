@@ -147,6 +147,19 @@ describe( 'recently viewed', function (): void {
             ->and( array_column( $response->json( 'products' ), 'name' ) )->toBe( [ 'Other' ] );
     } );
 
+    it( 'passes no product to the satellite for a hidden or missing-type product id', function ( Closure $make ): void {
+        $product = $make();
+
+        recentlyViewedIds( [], $asked );
+
+        $this->getJson( '/shop/recently-viewed?product=' . $product->id )->assertOk();
+
+        expect( $asked['exclude'] )->toBeNull();
+    } )->with( [
+        'draft'        => [ fn (): Product => Product::factory()->draft()->create() ],
+        'missing type' => [ fn (): Product => Product::factory()->create( [ 'type' => 'uninstalled-satellite-type' ] ) ],
+    ] );
+
     it( 'drops hidden and missing-type products before cutting the list to the limit', function (): void {
         $draft   = Product::factory()->draft()->create();
         $missing = Product::factory()->create( [ 'type' => 'uninstalled-satellite-type' ] );

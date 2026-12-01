@@ -27,7 +27,15 @@ const groups: StorefrontFilterGroup[] = [
     label: 'Colour',
     param: 'attr[colour][]',
     options: [
-      { value: 'red', label: 'Red', count: 2, swatch: '#ff0000', selected: true, disabled: false },
+      {
+        value: 'red',
+        label: 'Red',
+        count: 2,
+        color: '#ff0000',
+        image: null,
+        selected: true,
+        disabled: false,
+      },
     ],
   },
   {

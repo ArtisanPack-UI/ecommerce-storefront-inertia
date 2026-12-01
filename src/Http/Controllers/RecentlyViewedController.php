@@ -47,7 +47,8 @@ class RecentlyViewedController extends Controller
         $limit     = filter_var( $request->query( 'limit' ), FILTER_VALIDATE_INT );
         $columns   = filter_var( $request->query( 'columns' ), FILTER_VALIDATE_INT );
         $heading   = $request->query( 'heading' );
-        $product   = is_int( $productId ) && $productId > 0 ? Product::query()->find( $productId ) : null;
+        $product   = is_int( $productId ) && $productId > 0 ? Product::query()->storefrontVisible()->find( $productId ) : null;
+        $product   = null !== $product && ! $product->typeIsMissing() ? $product : null;
 
         return response()->json( RecentlyViewedPresenter::present(
             $product,

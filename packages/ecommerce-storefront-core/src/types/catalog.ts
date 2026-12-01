@@ -64,8 +64,10 @@ export interface StorefrontFilterOption {
   disabled: boolean;
   /** Category options: the depth in the tree, for indenting. */
   depth?: number;
-  /** Attribute options: a CSS colour for a swatch, or null. */
-  swatch?: string | null;
+  /** Attribute options: the swatch's hex colour (`#rgb` or `#rrggbb`), or null. */
+  color?: string | null;
+  /** Attribute options: the swatch's image URL when it isn't a colour, or null. */
+  image?: string | null;
 }
 
 /**
