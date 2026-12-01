@@ -131,3 +131,28 @@ it( 'reports configured gateways as ready', function (): void {
         ->expectsOutputToContain( 'Payment gateways ready: stripe, paypal.' )
         ->assertSuccessful();
 } );
+
+it( 'prints the server-side rendering setup with --ssr', function ( string $stack, string $ssrEntry, string $serverImport, string $hydrate ): void {
+    $this->artisan( 'ecommerce-storefront-inertia:install', [ '--stack' => $stack, '--ssr' => true ] )
+        ->expectsOutputToContain( 'Server-side rendering: create ' . $ssrEntry )
+        ->expectsOutputToContain( $serverImport )
+        ->expectsOutputToContain( 'loadPageTranslations(page);' )
+        ->expectsOutputToContain( $hydrate )
+        ->expectsOutputToContain( "ssr: '" . $ssrEntry . "'," )
+        ->expectsOutputToContain( 'npx vite build && npx vite build --ssr' )
+        ->expectsOutputToContain( 'php artisan inertia:start-ssr' )
+        ->expectsOutputToContain( 'INERTIA_SSR_ENABLED=true' )
+        ->doesntExpectOutputToContain( 'run this command again with --ssr' )
+        ->assertSuccessful();
+} )->with( [
+    'react' => [ 'react', 'resources/js/ecommerce-storefront-ssr.tsx', "import createServer from '@inertiajs/react/server';", 'hydrateRoot(el, <App {...props} />);' ],
+    'vue'   => [ 'vue', 'resources/js/ecommerce-storefront-ssr.ts', "import createServer from '@inertiajs/vue3/server';", 'createSSRApp({ render: () => h(App, props) }).use(plugin).mount(el);' ],
+] );
+
+it( 'points at --ssr without printing the SSR setup', function (): void {
+    $this->artisan( 'ecommerce-storefront-inertia:install', [ '--stack' => 'react' ] )
+        ->expectsOutputToContain( 'run this command again with --ssr' )
+        ->expectsOutputToContain( 'createRoot(el).render(<App {...props} />);' )
+        ->doesntExpectOutputToContain( 'inertia:start-ssr' )
+        ->assertSuccessful();
+} );

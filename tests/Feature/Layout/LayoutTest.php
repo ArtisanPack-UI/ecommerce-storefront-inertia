@@ -240,5 +240,5 @@ it( 'shows the cart count in the header', function (): void {
         ->get( route( 'artisanpack.ecommerce.storefront.catalog' ) )
         ->assertInertia( fn ( Assert $page ) => $page
             ->where( 'ecommerceStorefront.cart.count', 3 )
-            ->where( 'ecommerceStorefront.cart.url', null ) );
+            ->where( 'ecommerceStorefront.cart.url', url( 'shop/cart' ) ) );
 } );

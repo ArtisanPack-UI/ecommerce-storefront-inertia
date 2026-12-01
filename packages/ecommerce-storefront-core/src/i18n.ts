@@ -108,6 +108,52 @@ export function loadTranslations(root?: Document, locale?: string): boolean {
 }
 
 /**
+ * Reads the translations from a page's props, for server-side rendering.
+ *
+ * The SSR server has no document to read them from, so a full page load
+ * the SSR server may render carries the locale's translations in
+ * `ecommerceStorefront.translations`. Call this in the SSR entry before
+ * rendering each page, synchronously right before rendering (in `setup`),
+ * since the SSR server renders several pages in one process. A page that
+ * carries none clears the previous page's translations, so its strings
+ * fall back to their keys rather than another request's locale; it
+ * returns false then.
+ *
+ * @since 1.0.0
+ *
+ * @param page - The Inertia page.
+ * @returns True when translations were found.
+ */
+export function loadPageTranslations(page: { props: Record<string, unknown> }): boolean {
+  const shared = page.props.ecommerceStorefront;
+  const { translations, locale } = (
+    null !== shared && 'object' === typeof shared ? shared : {}
+  ) as {
+    translations?: unknown;
+    locale?: unknown;
+  };
+  const pageLocale = 'string' === typeof locale && '' !== locale ? locale : 'en';
+
+  if (null === translations || 'object' !== typeof translations || Array.isArray(translations)) {
+    setTranslations({}, pageLocale);
+
+    return false;
+  }
+
+  const strings: Record<string, string> = {};
+
+  for (const [key, value] of Object.entries(translations as Record<string, unknown>)) {
+    if ('string' === typeof value) {
+      strings[key] = value;
+    }
+  }
+
+  setTranslations(strings, pageLocale);
+
+  return true;
+}
+
+/**
  * Replaces `:name`, `:Name` and `:NAME` placeholders, as Laravel does.
  *
  * Longer names are replaced first, so `:count` never eats `:counter`.

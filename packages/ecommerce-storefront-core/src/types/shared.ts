@@ -8,6 +8,7 @@
  */
 
 import type { StorefrontLayout } from './layout';
+import type { StorefrontSeo } from './seo';
 
 /**
  * A toast queued on the server (`Support\Toasts`, built by `ToastPayload`),
@@ -25,8 +26,12 @@ export interface StorefrontToast {
   id?: string;
   /** An icon in place of the color's status icon. */
   icon?: string;
-  /** One button that opens a page; a toast with an action stays until dismissed. */
-  action?: { label: string; url: string };
+  /**
+   * One button; a toast with an action stays until dismissed. Without
+   * `method` it opens `url`; with `method: 'post'` it sends an Inertia POST
+   * visit to `url` (a path on this site), as the cart's "Undo" does.
+   */
+  action?: { label: string; url: string; method?: 'post' };
 }
 
 /**
@@ -60,6 +65,14 @@ export interface EcommerceStorefrontSharedProps extends StorefrontLayout {
   };
   /** Toasts to show once, queued by the previous request. */
   toasts: StorefrontToast[];
+  /** The page's search-engine tags, for the layout's `<Head>`. */
+  seo: StorefrontSeo;
+  /**
+   * The locale's translations, only on a full page load the SSR server may
+   * render (it can't read the root view's translations element); see
+   * {@link loadPageTranslations}.
+   */
+  translations?: Record<string, string>;
   /** Keys added by the `ap.ecommerceStorefrontInertia.sharedProps` filter. */
   [key: string]: unknown;
 }

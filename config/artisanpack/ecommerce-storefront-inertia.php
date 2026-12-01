@@ -64,12 +64,19 @@ return [
     | resolver). Publish the view with
     | `--tag=ecommerce-storefront-inertia-views` to change it.
     |
+    | `ssr` lets Inertia's SSR server render the storefront pages when
+    | `inertia.ssr.enabled` is on (`ecommerce-storefront-inertia:install
+    | --ssr` prints the setup). Set it to false to keep the storefront
+    | client-rendered while the rest of the app uses SSR. Either way the
+    | first page load carries the page's title, meta tags and JSON-LD.
+    |
     */
 
     'inertia' => [
         'stack'     => 'react',
         'root_view' => 'ecommerce-storefront-inertia::app',
         'entry'     => 'resources/js/ecommerce-storefront.tsx',
+        'ssr'       => true,
     ],
 
     /*

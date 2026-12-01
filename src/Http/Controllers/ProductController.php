@@ -18,8 +18,11 @@ use ArtisanPackUI\Ecommerce\Models\Customer;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\ProductPagePresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Registries\ProductFormRegistry;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\DisplayData;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductViewGuard;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -70,6 +73,7 @@ class ProductController extends Controller
         abort_if( null === $model, 404 );
 
         app( StorefrontContext::class )->setPage( 'product' )->setProduct( $model );
+        app( StorefrontSeo::class )->product( DisplayData::for( $model ), app( StorefrontCart::class )->currency() );
 
         if ( ProductViewGuard::shouldRecord( $request ) ) {
             try {

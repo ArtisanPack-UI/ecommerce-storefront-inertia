@@ -21,6 +21,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\Catalog\CatalogP
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -54,6 +55,7 @@ class CatalogController extends Controller
     public function index( Request $request ): Response
     {
         app( StorefrontContext::class )->setPage( 'catalog' );
+        app( StorefrontSeo::class )->catalog( $request );
 
         return Inertia::render( Pages::CATALOG_INDEX, [
             'header'  => CatalogPagePresenter::catalog(),
@@ -90,6 +92,7 @@ class CatalogController extends Controller
         }
 
         app( StorefrontContext::class )->setPage( 'category' )->setCategory( $category );
+        app( StorefrontSeo::class )->category( $category, $request );
 
         return Inertia::render( Pages::CATALOG_CATEGORY_SHOW, [
             'category' => CatalogPagePresenter::category( $category ),
@@ -114,6 +117,7 @@ class CatalogController extends Controller
         abort_if( null === $model, 404 );
 
         app( StorefrontContext::class )->setPage( 'tag' )->setTag( $model );
+        app( StorefrontSeo::class )->tag( $model, $request );
 
         return Inertia::render( Pages::CATALOG_TAG_SHOW, [
             'tag'     => CatalogPagePresenter::tag( $model ),

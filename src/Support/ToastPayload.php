@@ -25,7 +25,9 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia\Support;
  *
  * A Livewire toast's action can also `call` a method on the component that
  * sent it (Undo). An Inertia page has no such component, so only `url`
- * actions are kept; an Undo is a link to a route that undoes the change.
+ * actions are kept; an Undo is a `method: 'post'` action, which the
+ * toaster sends as an Inertia POST visit to the route that undoes the
+ * change (a GET must never change anything).
  *
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
@@ -66,8 +68,9 @@ final class ToastPayload
      * - `icon`: an icon name (letters, digits and hyphens) in place of the
      *   color's status icon.
      * - `action`: one button, `[ 'label' => …, 'url' => … ]`, that opens a
-     *   page (an http(s) or root-relative URL). A toast with an action stays
-     *   until it is dismissed.
+     *   page (an http(s) or root-relative URL), or with `'method' => 'post'`
+     *   posts to it (a root-relative URL only). A toast with an action
+     *   stays until it is dismissed.
      *
      * @since 1.0.0
      *
@@ -76,7 +79,7 @@ final class ToastPayload
      * @param  string|null                                                              $description  The description.
      * @param  array{id?: string, variant?: string, icon?: string, action?: array<string, string>|null}  $options      The variant, icon and action.
      *
-     * @return array{title: string, description: string|null, color: string, variant?: string, id?: string, icon?: string, action?: array{label: string, url: string}}
+     * @return array{title: string, description: string|null, color: string, variant?: string, id?: string, icon?: string, action?: array{label: string, url: string, method?: 'post'}}
      */
     public static function make( string $type, string $title, ?string $description = null, array $options = [] ): array
     {
@@ -131,13 +134,14 @@ final class ToastPayload
 
     /**
      * A valid action, or null: a non-empty label and a URL that is http(s)
-     * or root-relative.
+     * or root-relative. A `post` action must stay on this site, so its URL
+     * must be root-relative.
      *
      * @since 1.0.0
      *
      * @param  mixed  $action  The action from the options.
      *
-     * @return array{label: string, url: string}|null
+     * @return array{label: string, url: string, method?: 'post'}|null
      */
     private static function action( mixed $action ): ?array
     {
@@ -146,6 +150,12 @@ final class ToastPayload
         }
 
         $url = $action['url'] ?? null;
+
+        if ( 'post' === ( $action['method'] ?? null ) ) {
+            return is_string( $url ) && 1 === preg_match( '#^/(?![/\\\\])#', $url )
+                ? [ 'label' => $action['label'], 'url' => $url, 'method' => 'post' ]
+                : null;
+        }
 
         if ( is_string( $url ) && 1 === preg_match( '#^(https?://|/(?![/\\\\]))#i', $url ) ) {
             return [ 'label' => $action['label'], 'url' => $url ];

@@ -17,6 +17,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\Catalog\HeaderSearchPresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\Catalog\SearchListing;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -43,7 +44,7 @@ class SearchController extends Controller
      *
      * @var string
      */
-    public const NOINDEX_FOLLOW = 'noindex, follow';
+    public const NOINDEX_FOLLOW = StorefrontSeo::NOINDEX_FOLLOW;
 
     /**
      * The search page.
@@ -56,7 +57,11 @@ class SearchController extends Controller
      */
     public function index( Request $request ): Response
     {
+        $term = $request->query( 'q' );
+        $term = is_string( $term ) ? mb_substr( SearchListing::normalizeTerm( $term ), 0, SearchListing::MAX_TERM_LENGTH ) : '';
+
         app( StorefrontContext::class )->setPage( 'search' );
+        app( StorefrontSeo::class )->search( $term );
 
         $response = Inertia::render( Pages::SEARCH_INDEX, [
             'listing' => ( new SearchListing( [], $request->query() ) )->props(),

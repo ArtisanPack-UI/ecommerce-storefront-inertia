@@ -22,7 +22,7 @@ it( 'shares the storefront props with every page', function (): void {
             ->where( 'ecommerceStorefront.routes.storefront.namePrefix', 'artisanpack.ecommerce.storefront.' )
             ->where( 'ecommerceStorefront.routes.storefront.base', route( 'artisanpack.ecommerce.storefront.catalog' ) )
             ->where( 'ecommerceStorefront.routes.account.namePrefix', 'artisanpack.ecommerce.account.' )
-            ->where( 'ecommerceStorefront.routes.account.base', null )
+            ->where( 'ecommerceStorefront.routes.account.base', route( 'artisanpack.ecommerce.account.dashboard' ) )
             ->where( 'ecommerceStorefront.toasts', [] ) );
 } );
 

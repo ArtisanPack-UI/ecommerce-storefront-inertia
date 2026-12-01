@@ -104,6 +104,18 @@ export interface EcommerceStorefrontRegistries<TComponent> {
    * built in. Each gets its `props`.
    */
   productSections: ClientRegistry<TComponent>;
+  /**
+   * Cart page sections, keyed by the `component` a section names
+   * (`ap.ecommerceStorefrontInertia.cart.sections`): `related-products`
+   * (the cart's cross-sells) is built in. Each gets its `props`.
+   */
+  cartSections: ClientRegistry<TComponent>;
+  /**
+   * Checkout steps a satellite adds, keyed by the `component` a step names
+   * (`ap.ecommerceStorefrontInertia.checkout.steps`). Each gets the step;
+   * once the shopper has done it, it posts to the step's `completeUrl`.
+   */
+  checkoutSteps: ClientRegistry<TComponent>;
 }
 
 /**
@@ -183,5 +195,7 @@ export function createRegistries<TComponent>(): EcommerceStorefrontRegistries<TC
     productCardActions: createClientRegistry<TComponent>(),
     addToCartActions: createClientRegistry<TComponent>(),
     productSections: createClientRegistry<TComponent>(),
+    cartSections: createClientRegistry<TComponent>(),
+    checkoutSteps: createClientRegistry<TComponent>(),
   };
 }
