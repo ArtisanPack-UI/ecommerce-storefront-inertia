@@ -14,6 +14,8 @@ declare( strict_types=1 );
 namespace ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware;
 
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\SharedProps;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSsr;
+use Closure;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +43,36 @@ class HandleStorefrontInertiaRequests extends Middleware
      * @var string
      */
     public const ALIAS = 'ecommerce-storefront.inertia';
+
+    /**
+     * Handles the request. With `inertia.ssr` off in the storefront config,
+     * Inertia's `inertia.ssr.enabled` is switched off while the storefront
+     * page renders and put back afterwards, so the host's own pages keep
+     * SSR (and a long-running worker doesn't carry the change over).
+     *
+     * @since 1.0.0
+     *
+     * @param  Request  $request  The request.
+     * @param  Closure  $next     The next middleware.
+     *
+     * @return mixed
+     */
+    public function handle( Request $request, Closure $next )
+    {
+        if ( ! StorefrontSsr::optedOut() ) {
+            return parent::handle( $request, $next );
+        }
+
+        $previous = config( 'inertia.ssr.enabled' );
+
+        config( [ 'inertia.ssr.enabled' => false ] );
+
+        try {
+            return parent::handle( $request, $next );
+        } finally {
+            config( [ 'inertia.ssr.enabled' => $previous ] );
+        }
+    }
 
     /**
      * The root view storefront pages render into (`inertia.root_view`).

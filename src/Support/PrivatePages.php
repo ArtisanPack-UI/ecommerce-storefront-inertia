@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Private page responses.
+ * Private storefront pages.
  *
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
@@ -13,21 +13,21 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia\Support;
 
-use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Marks the pages that show one shopper's data (order confirmation,
- * order lookup, the guest order view) private, as Livewire's
- * `StorefrontPageController::keepPrivate()` does: not stored by any cache
- * (`Cache-Control: no-store, private`), not indexed (`X-Robots-Tag:
- * noindex, nofollow`, spec §12), and not leaking their URL — which can
- * carry a guest's signed order-view token — to other sites in the
- * `Referer` (`Referrer-Policy: same-origin`).
+ * Renders the shopper's own pages (cart, checkout, order confirmation,
+ * order lookup and view, account): never indexed, never cached, and not
+ * leaking their URL to other sites (spec §12). The Inertia port of
+ * ecommerce-storefront-livewire's `StorefrontPageController::privateView()`
+ * and `keepPrivate()`.
  *
  * ```php
- * return PrivatePages::respond( $request, Inertia::render( Pages::ORDER_LOOKUP, $props ) );
+ * return PrivatePages::render( $request, Pages::CART_INDEX, $props, 'cart' );
+ *
+ * return PrivatePages::keep( redirect()->to( $url ) );
  * ```
  *
  * @package    ArtisanPack_UI
@@ -38,31 +38,31 @@ use Symfony\Component\HttpFoundation\Response;
 final class PrivatePages
 {
     /**
-     * The robots directive of a private page.
+     * Renders an Inertia page as private: marks the page `noindex` for
+     * {@see StorefrontSeo} (its `<meta name="robots">` and the `seo` prop)
+     * and sends the private headers ({@see self::keep()}).
      *
      * @since 1.0.0
      *
-     * @var string
-     */
-    public const NOINDEX = 'noindex, nofollow';
-
-    /**
-     * `$response` (an Inertia response is resolved first), marked private.
-     *
-     * @since 1.0.0
-     *
-     * @param  Request                 $request   The request.
-     * @param  Responsable|Response    $response  The response.
+     * @param  Request               $request    The request.
+     * @param  string                $component  The page name ({@see \ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages}).
+     * @param  array<string, mixed>  $props      The page's props.
+     * @param  string                $page       The page, for `StorefrontSeo` and its filters (`cart`, `checkout`, ...).
+     * @param  string|null           $title      The page title, for the first page load's `<title>`.
      *
      * @return Response
      */
-    public static function respond( Request $request, Responsable|Response $response ): Response
+    public static function render( Request $request, string $component, array $props, string $page, ?string $title = null ): Response
     {
-        return self::keep( $response instanceof Responsable ? $response->toResponse( $request ) : $response );
+        app( StorefrontSeo::class )->noindex( $page, $title );
+
+        return self::keep( Inertia::render( $component, $props )->toResponse( $request ) );
     }
 
     /**
-     * Marks a response private.
+     * Marks a response private: not stored by any cache, not indexed, and
+     * not sending its URL — which can carry a guest's signed order-view
+     * token — to other sites in the `Referer`.
      *
      * @since 1.0.0
      *
@@ -75,7 +75,7 @@ final class PrivatePages
     public static function keep( Response $response ): Response
     {
         $response->headers->set( 'Cache-Control', 'no-store, private' );
-        $response->headers->set( 'X-Robots-Tag', self::NOINDEX );
+        $response->headers->set( 'X-Robots-Tag', StorefrontSeo::NOINDEX );
         $response->headers->set( 'Referrer-Policy', 'same-origin' );
 
         return $response;

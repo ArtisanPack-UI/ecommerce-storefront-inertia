@@ -30,7 +30,7 @@ it( 'merges the config under the artisanpack key, with the Livewire storefront\'
             'middleware'                    => [ 'web', 'auth' ],
             'claim_requires_verified_email' => true,
         ] )
-        ->and( config( 'artisanpack.ecommerce-storefront-inertia.inertia' ) )->toBe( [ 'stack' => 'react', 'root_view' => 'ecommerce-storefront-inertia::app', 'entry' => 'resources/js/ecommerce-storefront.tsx' ] )
+        ->and( config( 'artisanpack.ecommerce-storefront-inertia.inertia' ) )->toBe( [ 'stack' => 'react', 'root_view' => 'ecommerce-storefront-inertia::app', 'entry' => 'resources/js/ecommerce-storefront.tsx', 'ssr' => true ] )
         ->and( config( 'artisanpack.ecommerce-storefront-inertia.auth.login_route' ) )->toBe( 'login' )
         ->and( config( 'artisanpack.ecommerce-storefront-inertia.catalog' ) )->toBe( [
             'per_page'          => 24,

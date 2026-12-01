@@ -23,9 +23,12 @@ use Illuminate\Support\Facades\Route;
  *
  * Chooses the stack, publishes the config (with `inertia.stack` and
  * `inertia.entry` set for it) and the root view, and prints the npm
- * packages, the Vite entry and the page-resolver lines to add. Then it
- * checks the host's sign-in routes and payment gateways, as
- * ecommerce-storefront-livewire's installer does; the checks only warn.
+ * packages, the Vite entry and the page-resolver lines to add. With
+ * `--ssr` it prints the server-side rendering setup too: the SSR entry, a
+ * client entry that hydrates the server's markup, the Vite `ssr` input,
+ * the build and the SSR server. Then it checks the host's sign-in routes
+ * and payment gateways, as ecommerce-storefront-livewire's installer does;
+ * the checks only warn.
  *
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
@@ -44,22 +47,24 @@ class InstallCommand extends Command
     public const STACKS = [ 'react', 'vue' ];
 
     /**
-     * Each stack's npm packages, Vite entry and Vite plugin.
+     * Each stack's npm packages, Vite entry, Vite plugin and SSR entry.
      *
      * @since 1.0.0
      *
-     * @var array<string, array{packages: array<int, string>, entry: string, plugin: string}>
+     * @var array<string, array{packages: array<int, string>, entry: string, plugin: string, ssr_entry: string}>
      */
     public const STACK_SETUP = [
         'react' => [
-            'packages' => [ '@artisanpack-ui/ecommerce-storefront-react', '@artisanpack-ui/ecommerce-storefront-core', '@inertiajs/react', 'react', 'react-dom' ],
-            'entry'    => 'resources/js/ecommerce-storefront.tsx',
-            'plugin'   => '@vitejs/plugin-react',
+            'packages'  => [ '@artisanpack-ui/ecommerce-storefront-react', '@artisanpack-ui/ecommerce-storefront-core', '@inertiajs/react', 'react', 'react-dom' ],
+            'entry'     => 'resources/js/ecommerce-storefront.tsx',
+            'plugin'    => '@vitejs/plugin-react',
+            'ssr_entry' => 'resources/js/ecommerce-storefront-ssr.tsx',
         ],
         'vue'   => [
-            'packages' => [ '@artisanpack-ui/ecommerce-storefront-vue', '@artisanpack-ui/ecommerce-storefront-core', '@inertiajs/vue3', 'vue' ],
-            'entry'    => 'resources/js/ecommerce-storefront.ts',
-            'plugin'   => '@vitejs/plugin-vue',
+            'packages'  => [ '@artisanpack-ui/ecommerce-storefront-vue', '@artisanpack-ui/ecommerce-storefront-core', '@inertiajs/vue3', 'vue' ],
+            'entry'     => 'resources/js/ecommerce-storefront.ts',
+            'plugin'    => '@vitejs/plugin-vue',
+            'ssr_entry' => 'resources/js/ecommerce-storefront-ssr.ts',
         ],
     ];
 
@@ -106,6 +111,99 @@ class InstallCommand extends Command
     ];
 
     /**
+     * With `--ssr`: the client entry, which hydrates the markup the SSR
+     * server rendered instead of rendering from scratch.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, string>
+     */
+    public const HYDRATING_ENTRY_FILES = [
+        'react' => <<<'TSX'
+            import '@artisanpack-ui/ecommerce-storefront-core/storefront.css';
+            import { loadTranslations } from '@artisanpack-ui/ecommerce-storefront-core';
+            import { createInertiaApp } from '@inertiajs/react';
+            import { resolveEcommerceStorefrontPage } from '@artisanpack-ui/ecommerce-storefront-react';
+            import { hydrateRoot } from 'react-dom/client';
+
+            loadTranslations();
+
+            createInertiaApp({
+                resolve: (name) => resolveEcommerceStorefrontPage(name),
+                setup({ el, App, props }) {
+                    hydrateRoot(el, <App {...props} />);
+                },
+            });
+            TSX,
+        'vue'   => <<<'TS'
+            import '@artisanpack-ui/ecommerce-storefront-core/storefront.css';
+            import { loadTranslations } from '@artisanpack-ui/ecommerce-storefront-core';
+            import { createInertiaApp } from '@inertiajs/vue3';
+            import { resolveEcommerceStorefrontPage } from '@artisanpack-ui/ecommerce-storefront-vue';
+            import { createSSRApp, h } from 'vue';
+
+            loadTranslations();
+
+            createInertiaApp({
+                resolve: (name) => resolveEcommerceStorefrontPage(name),
+                setup({ el, App, props, plugin }) {
+                    createSSRApp({ render: () => h(App, props) }).use(plugin).mount(el);
+                },
+            });
+            TS,
+    ];
+
+    /**
+     * With `--ssr`: the SSR entry the Inertia SSR server runs. It reads each
+     * page's translations from its props (the server has no document).
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, string>
+     */
+    public const SSR_ENTRY_FILES = [
+        'react' => <<<'TSX'
+            import { loadPageTranslations } from '@artisanpack-ui/ecommerce-storefront-core';
+            import { createInertiaApp } from '@inertiajs/react';
+            import createServer from '@inertiajs/react/server';
+            import { resolveEcommerceStorefrontPage } from '@artisanpack-ui/ecommerce-storefront-react';
+            import ReactDOMServer from 'react-dom/server';
+
+            createServer((page) => {
+                loadPageTranslations(page);
+
+                return createInertiaApp({
+                    page,
+                    render: ReactDOMServer.renderToString,
+                    resolve: (name) => resolveEcommerceStorefrontPage(name),
+                    setup: ({ App, props }) => <App {...props} />,
+                });
+            });
+            TSX,
+        'vue'   => <<<'TS'
+            import { loadPageTranslations } from '@artisanpack-ui/ecommerce-storefront-core';
+            import { createInertiaApp } from '@inertiajs/vue3';
+            import createServer from '@inertiajs/vue3/server';
+            import { resolveEcommerceStorefrontPage } from '@artisanpack-ui/ecommerce-storefront-vue';
+            import { createSSRApp, h } from 'vue';
+            import { renderToString } from 'vue/server-renderer';
+
+            createServer((page) => {
+                loadPageTranslations(page);
+
+                return createInertiaApp({
+                    page,
+                    render: renderToString,
+                    resolve: (name) => resolveEcommerceStorefrontPage(name),
+                    setup({ App, props, plugin }) {
+                        return createSSRApp({ render: () => h(App, props) }).use(plugin);
+                    },
+                });
+            });
+            TS,
+    ];
+
+    /**
      * The resolver lines for an app that boots the storefront from its own entry.
      *
      * @since 1.0.0
@@ -137,6 +235,7 @@ class InstallCommand extends Command
      */
     protected $signature = 'ecommerce-storefront-inertia:install
         {--stack= : The front end the storefront pages use: react or vue.}
+        {--ssr : Also print the server-side rendering setup.}
         {--force : Overwrite a previously published config file and root view.}';
 
     /**
@@ -174,6 +273,7 @@ class InstallCommand extends Command
         $this->call( 'vendor:publish', [ '--tag' => 'ecommerce-storefront-inertia-views', '--force' => $force ] );
 
         $setup = self::STACK_SETUP[ $stack ];
+        $ssr   = (bool) $this->option( 'ssr' );
 
         $this->newLine();
         $this->components->info( __( 'Install the front-end dependencies:' ) );
@@ -183,19 +283,24 @@ class InstallCommand extends Command
         $this->newLine();
         $this->components->info( __( 'Create :file:', [ 'file' => $setup['entry'] ] ) );
 
-        foreach ( explode( "\n", self::ENTRY_FILES[ $stack ] ) as $line ) {
-            $this->line( '    ' . $line );
-        }
+        $this->printLines( $ssr ? self::HYDRATING_ENTRY_FILES[ $stack ] : self::ENTRY_FILES[ $stack ] );
 
         $this->newLine();
         $this->components->info( __( 'Add it to the input array of the laravel() plugin in vite.config.js:' ) );
         $this->line( "    '" . $setup['entry'] . "'," );
 
+        if ( $ssr ) {
+            $this->printSsrSetup( $stack );
+        }
+
         $this->newLine();
         $this->components->info( __( 'Or, to boot the storefront from your own Inertia entry, set inertia.root_view to your root view and resolve the storefront pages there:' ) );
 
-        foreach ( explode( "\n", str_replace( '{stack}', $stack, self::SHARED_RESOLVER ) ) as $line ) {
-            $this->line( '    ' . $line );
+        $this->printLines( str_replace( '{stack}', $stack, self::SHARED_RESOLVER ) );
+
+        if ( ! $ssr ) {
+            $this->newLine();
+            $this->components->info( __( 'To render the storefront on the server (SSR), run this command again with --ssr. Without it, pages still send their title, meta tags and structured data.' ) );
         }
 
         $this->newLine();
@@ -206,6 +311,54 @@ class InstallCommand extends Command
         $this->checkPaymentGateways();
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Prints the server-side rendering setup: the SSR entry, the Vite `ssr`
+     * input, the build, the SSR server and the env switch.
+     *
+     * @since 1.0.0
+     *
+     * @param  string  $stack  The stack.
+     *
+     * @return void
+     */
+    protected function printSsrSetup( string $stack ): void
+    {
+        $entry = self::STACK_SETUP[ $stack ]['ssr_entry'];
+
+        $this->newLine();
+        $this->components->info( __( 'Server-side rendering: create :file:', [ 'file' => $entry ] ) );
+        $this->printLines( self::SSR_ENTRY_FILES[ $stack ] );
+
+        $this->newLine();
+        $this->components->info( __( 'Point the laravel() plugin\'s ssr option at it in vite.config.js (an app with its own SSR entry resolves the storefront pages there instead):' ) );
+        $this->line( "    ssr: '" . $entry . "'," );
+
+        $this->newLine();
+        $this->components->info( __( 'Build both bundles and start the SSR server:' ) );
+        $this->line( '    npx vite build && npx vite build --ssr' );
+        $this->line( '    php artisan inertia:start-ssr' );
+
+        $this->newLine();
+        $this->components->info( __( 'Turn SSR on in .env (Inertia\'s inertia.ssr.enabled). Set inertia.ssr to false in config/artisanpack/ecommerce-storefront-inertia.php to keep the storefront client-rendered.' ) );
+        $this->line( '    INERTIA_SSR_ENABLED=true' );
+    }
+
+    /**
+     * Prints a block of code, indented.
+     *
+     * @since 1.0.0
+     *
+     * @param  string  $code  The code.
+     *
+     * @return void
+     */
+    protected function printLines( string $code ): void
+    {
+        foreach ( explode( "\n", $code ) as $line ) {
+            $this->line( '    ' . $line );
+        }
     }
 
     /**

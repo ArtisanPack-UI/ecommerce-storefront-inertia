@@ -68,7 +68,7 @@ class OrderController extends Controller
 
         app( StorefrontContext::class )->setPage( 'confirmation' )->setOrder( $model );
 
-        return PrivatePages::respond( $request, Inertia::render( Pages::ORDER_CONFIRMATION, [
+        return PrivatePages::render( $request, Pages::ORDER_CONFIRMATION, [
             'order'        => OrderPresenter::details( $model ),
             'owner'        => $owner,
             'accountUrl'   => $owner ? OrderPresenter::accountOrderUrl( $model ) : null,
@@ -76,7 +76,7 @@ class OrderController extends Controller
             'registerUrl'  => $owner || null !== $request->user() ? null : self::hostRoute( 'register_route' ),
             'lookupUrl'    => ! $owner && StorefrontRoutes::has( 'lookup' ) ? StorefrontRoutes::url( 'lookup' ) : null,
             'catalogUrl'   => StorefrontRoutes::has( 'catalog' ) ? StorefrontRoutes::url( 'catalog' ) : null,
-        ] ) );
+        ], 'confirmation', __( 'Thank you for your order' ) );
     }
 
     /**
@@ -106,7 +106,7 @@ class OrderController extends Controller
 
         app( StorefrontContext::class )->setPage( 'order-view' )->setOrder( $model );
 
-        return PrivatePages::respond( $request, Inertia::render( Pages::ACCOUNT_ORDER_SHOW, OrderShowPresenter::present( $model, $readOnly ) ) );
+        return PrivatePages::render( $request, Pages::ACCOUNT_ORDER_SHOW, OrderShowPresenter::present( $model, $readOnly ), 'order-view', __( 'Order :number', [ 'number' => (string) $model->order_number ] ) );
     }
 
     /**

@@ -33,6 +33,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCache;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -120,8 +121,8 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
 
     /**
      * Registers the package configuration, the per-request storefront
-     * services (the shopper's cart, the category paths and the page
-     * context) and the translations.
+     * services (the shopper's cart, the category paths, the page context
+     * and its SEO tags) and the translations.
      *
      * @since 1.0.0
      *
@@ -137,6 +138,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->app->scoped( StorefrontCart::class );
         $this->app->scoped( CategoryPaths::class );
         $this->app->scoped( StorefrontContext::class );
+        $this->app->scoped( StorefrontSeo::class );
         $this->app->singleton( ProductFormRegistry::class );
 
         $this->registerTranslations();

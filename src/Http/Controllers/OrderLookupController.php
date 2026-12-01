@@ -78,13 +78,13 @@ class OrderLookupController extends Controller
         $login   = config( 'artisanpack.ecommerce-storefront-inertia.auth.login_route', 'login' );
         $failure = session( self::FAILURE );
 
-        return PrivatePages::respond( $request, Inertia::render( Pages::ORDER_LOOKUP, [
+        return PrivatePages::render( $request, Pages::ORDER_LOOKUP, [
             'findUrl'  => StorefrontRoutes::url( 'lookup.find' ),
             'loginUrl' => null === $request->user() && is_string( $login ) && '' !== $login && Route::has( $login ) ? route( $login ) : null,
             'failure'  => is_array( $failure ) && is_string( $failure['message'] ?? null )
                 ? [ 'message' => $failure['message'], 'notFound' => true === ( $failure['notFound'] ?? false ) ]
                 : null,
-        ] ) );
+        ], 'lookup', __( 'Find your order' ) );
     }
 
     /**

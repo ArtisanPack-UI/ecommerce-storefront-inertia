@@ -2,8 +2,8 @@
  * @artisanpack-ui/ecommerce-storefront-core
  *
  * Shared code for the React and Vue ecommerce storefronts: prop types, page
- * names and the resolver convention, translations, money helpers, client
- * hook names and the client registry contracts. The storefront's stylesheet is
+ * names and the resolver convention, translations, money helpers, SEO head
+ * tags, client hook names and the client registry contracts. The storefront's stylesheet is
  * `@artisanpack-ui/ecommerce-storefront-core/storefront.css`.
  *
  * @since 1.0.0
@@ -22,6 +22,7 @@ export {
   __,
   choose,
   getLocale,
+  loadPageTranslations,
   loadTranslations,
   makeReplacements,
   pluralIndex,
@@ -41,6 +42,9 @@ export {
   toMajor,
   toMinor,
 } from './money';
+
+export { jsonLdText, seoDocumentTitle, seoHeadTags } from './seo';
+export type { SeoHeadTag } from './seo';
 
 export { CLIENT_HOOK_PREFIX, HOOKS } from './hooks';
 export type { EcommerceStorefrontHookName } from './hooks';

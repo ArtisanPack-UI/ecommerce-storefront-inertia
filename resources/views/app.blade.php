@@ -10,6 +10,12 @@
 
     `dir` follows `storefront.rtl_locales` (Support\TextDirection).
 
+    The title, meta tags and JSON-LD come from Support\StorefrontSeo
+    (`ecommerce-storefront-inertia::partials.seo`) on a page the SSR server
+    didn't render, so they are there without JavaScript; they carry the
+    `inertia` attribute, so the client's `<Head>` takes them over. A page
+    the SSR server rendered gets them from `@inertiaHead` instead.
+
     The Vite entries are `inertia.entry`, filterable with
     `ap.ecommerceStorefrontInertia.layout.viteEntries` (add the host's own
     stylesheet, for example).
@@ -22,6 +28,7 @@
     @since      1.0.0
 --}}
 @php
+    use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo;
     use ArtisanPackUI\EcommerceStorefrontInertia\Support\Translations;
 
     $entry = (string) config( 'artisanpack.ecommerce-storefront-inertia.inertia.entry', 'resources/js/ecommerce-storefront.tsx' );
@@ -38,7 +45,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title inertia>{{ __( 'Shop' ) }} &middot; {{ config( 'app.name' ) }}</title>
     <script type="application/json" id="ecommerce-storefront-translations">{!! Translations::json() !!}</script>
     @if ( 'react' === $stack )
         @viteReactRefresh
@@ -47,6 +53,13 @@
         @vite( $viteEntries )
     @endif
     @inertiaHead
+    @if ( empty( $__inertiaSsrResponse ) )
+        <title inertia>{{ app( StorefrontSeo::class )->documentTitle() }}</title>
+        @include( 'ecommerce-storefront-inertia::partials.seo' )
+    @endif
+    @if ( StorefrontSeo::seoPackageInstalled() )
+        <x-dynamic-component component="seo:schema" />
+    @endif
 </head>
 <body class="ec-storefront">
     @inertia
