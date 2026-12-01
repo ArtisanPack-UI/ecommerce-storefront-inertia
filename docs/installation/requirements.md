@@ -40,7 +40,7 @@ Both need:
 - **Node 20+**
 - **Vite** with `laravel-vite-plugin`, plus `@vitejs/plugin-react` or `@vitejs/plugin-vue`
 - **`@artisanpack-ui/ecommerce-storefront-core`**, which holds the storefront stylesheet, translations, money and SEO helpers, hook names and prop types
-- **The Inertia client for your stack** (`@inertiajs/react` or `@inertiajs/vue3`), on the same major version as `inertiajs/inertia-laravel`
+- **The Inertia client for your stack** (`@inertiajs/react` or `@inertiajs/vue3`), on the same major version as `inertiajs/inertia-laravel`: 2.3.22 or later on 2.x, or 3.1.0 or later on 3.x, the first versions that escape `<Head>`'s `title` prop (see [Root View](../frontend/root-view.md))
 - **`react` and `react-dom`**, or **`vue`**
 
 The Composer package and the three npm packages share one version number. Keep them on the same version.

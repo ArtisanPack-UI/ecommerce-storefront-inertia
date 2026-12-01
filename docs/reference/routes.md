@@ -203,7 +203,7 @@ Every account route needs a signed-in user (`auth` in `account.middleware`). Acc
 - `addresses.default` takes `type`: `shipping` or `billing`.
 - `downloads` pages its files with `?downloads=` and its license keys with `?licenses=`, 20 a page.
 - `downloads.link` signs a link that lasts 10 minutes (240 minutes for a streaming-only file, on the stream route), and sends the browser there. An expired or used-up download goes back with a warning toast.
-- `downloads.file` and `downloads.stream` need a valid temporary signature. An unavailable file sends `downloads.file` back to the downloads page with a warning toast; `downloads.stream` answers the engine's status code.
+- `downloads.file` and `downloads.stream` need a valid temporary signature. A prefetch (`Purpose` or `Sec-Purpose: prefetch`) gets an empty `204` and spends no download. An unavailable file sends `downloads.file` back to the downloads page with a warning toast; `downloads.stream` answers the engine's status code.
 - `profile.update` must send all four fields, `first_name`, `last_name`, `phone` and `accepts_marketing`, even when empty. Turning `accepts_marketing` off also turns marketing off on every notification channel.
 - `profile.preferences` takes `preferences[{channel}][{category}]` booleans. Order and account messages can't be turned off, and marketing stays off without `accepts_marketing`.
 - `claim.store` takes `order_number` and `postal_code`. See `account.claim_requires_verified_email` in [Configuration](configuration.md#customer-account-routes).

@@ -107,7 +107,7 @@ Translation overrides in `lang/vendor/ecommerce-storefront` keep working unchang
 1. Run both storefronts as above, and check each page and extension in the Inertia storefront.
 2. Remove the Livewire storefront: `composer remove artisanpack-ui/ecommerce-storefront-livewire`, then delete its config, any views you published to `resources/views/vendor/ecommerce-storefront`, and the front-end lines its installer added that nothing else uses.
 3. Put the Inertia storefront's `route_prefix` and `route_name_prefix` keys back to their defaults (`shop`, `artisanpack.ecommerce.storefront.`, `account` and `artisanpack.ecommerce.account.`), or delete them. Bookmarks to `/shop` and code that links to `artisanpack.ecommerce.storefront.*` route names then reach the Inertia storefront.
-4. Turn `visual_editor.blocks` back on if you turned it off, and check `artisanpack.ecommerce.checkout.order_view_url` points at the Inertia storefront's order page (or is empty).
+4. Turn `visual_editor.blocks` back on if you turned it off, and put `visual_editor.templates` back to the value it had before (leave it `false` if the store doesn't render its pages through visual-editor templates). Check `artisanpack.ecommerce.checkout.order_view_url` points at the Inertia storefront's order page (or is empty).
 5. Run `php artisan route:cache` again if you cache routes.
 
 Leave `lang/vendor/ecommerce-storefront` in place: the Inertia storefront reads it.

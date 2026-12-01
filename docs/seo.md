@@ -9,7 +9,7 @@ meta_description: How the Inertia storefront prints titles, meta tags, canonical
 Every storefront page describes itself for search engines: a title, a description, a canonical URL, robots rules, Open Graph tags and structured data (JSON-LD). The page's controller fills a request-scoped `ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo`, and the tags reach the browser two ways:
 
 - **On a full page load,** the root view prints them in `<head>`, from the `ecommerce-storefront-inertia::partials.seo` partial. They are in the HTML the server sends, so crawlers and link previews read them without running JavaScript and without SSR.
-- **On every visit,** the shared `ecommerceStorefront.seo` prop carries the same tags (`StorefrontSeo` in `-core`). The React and Vue layouts render it with Inertia's `<Head>`, so the tags follow the shopper as they move between pages.
+- **On every visit,** the shared `ecommerceStorefront.seo` prop carries the same tags (`StorefrontSeo` in `-core`). The React and Vue layouts render it with Inertia's `<Head>`, so the tags follow the shopper as they move between pages. The one exception is JSON-LD with `artisanpack-ui/seo` installed: the prop's `schemas` is then empty, and only a full page load prints the JSON-LD, so an Inertia visit to a product page doesn't add it. See [With `artisanpack-ui/seo`](#with-artisanpack-uiseo).
 
 Every tag the root view prints carries both `inertia` (Inertia 2) and `data-inertia` (Inertia 3), so Inertia's head manager replaces them with the `<Head>` tags rather than adding a second set. When the SSR server rendered the page, the root view skips the partial and the server-rendered `<Head>` prints the tags instead.
 

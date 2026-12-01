@@ -155,6 +155,23 @@ it( 'sends the file and spends a download through the signed route', function ()
         ->and( $download->refresh()->downloads_remaining )->toBe( 1 );
 } );
 
+it( 'answers a browser prefetch of a file or stream link without spending a download', function ( string $header, string $value ): void {
+    [ , $customer ] = shopper();
+    $file           = ownedDownload( $customer, [ 'downloads_remaining' => 2 ] );
+    $stream         = ownedDownload( $customer, [ 'downloads_remaining' => 2 ], [ 'is_streaming_only' => true ] );
+
+    $this->get( signedDownloadUrl( 'file', $file ), [ $header => $value ] )
+        ->assertNoContent()
+        ->assertHeader( 'X-Robots-Tag', 'noindex, nofollow' );
+    $this->get( signedDownloadUrl( 'stream', $stream ), [ $header => $value ] )->assertNoContent();
+
+    expect( $file->refresh()->downloads_remaining )->toBe( 2 )
+        ->and( $stream->refresh()->downloads_remaining )->toBe( 2 );
+} )->with( [
+    'Sec-Purpose' => [ 'Sec-Purpose', 'prefetch;prerender' ],
+    'Purpose'     => [ 'Purpose', 'prefetch' ],
+] );
+
 it( 'refuses an unsigned or expired stream link without spending a download', function (): void {
     [ , $customer ] = shopper();
     $download       = ownedDownload( $customer, [ 'downloads_remaining' => 2 ], [ 'is_streaming_only' => true ] );

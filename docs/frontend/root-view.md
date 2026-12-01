@@ -67,8 +67,7 @@ export function StorefrontHead() {
   const { seo } = usePage<StorefrontPageProps>().props.ecommerceStorefront;
 
   return (
-    <Head>
-      <title>{seoDocumentTitle(seo)}</title>
+    <Head title={seoDocumentTitle(seo)}>
       {seoHeadTags(seo).map(({ key, tag: Tag, attributes, content }) =>
         undefined === content ? (
           <Tag key={key} head-key={key} {...attributes} />
@@ -81,7 +80,9 @@ export function StorefrontHead() {
 }
 ```
 
-Only the JSON-LD scripts have `content`, and `jsonLdText()` has already escaped `<`, `>` and `&` in it, so it can't close the script element. In Vue, render the same list inside `<Head>` from `@inertiajs/vue3`.
+Only the JSON-LD scripts have `content`, and `jsonLdText()` has already escaped `<`, `>` and `&` in it, so it can't close the script element. In Vue, pass the same title as `<Head :title>` and render the same list inside `<Head>` from `@inertiajs/vue3`.
+
+> **Warning:** Pass the title as the `title` prop, not as a `<title>` child. Inertia's `<Head>` copies a child's text into the head HTML unescaped, and titles hold shopper input: a search page's title includes the search term. During SSR, a term containing `</title><script>` would close the title and inject a script. `@inertiajs/react` and `@inertiajs/vue3` escape the `title` prop from 2.3.22 on 2.x and from 3.1.0 on 3.x, so upgrade an older client before relying on it.
 
 ## Embedded translations
 
@@ -118,9 +119,9 @@ return PrivatePages::render( $request, Pages::CART_INDEX, $props, 'cart', __( 'Y
 
 ### Why the history is encrypted
 
-Inertia restores a Back or Forward visit from the browser's history state without asking the server. Without encryption, a guest's order, addresses and email would come back for the next person on a shared computer, even after the session or the signed link had ended. With history encryption, Inertia stores the page's props encrypted, with a key kept in the browser's session storage.
+Inertia restores a Back or Forward visit from the browser's history state without asking the server. Without encryption, a guest's order, addresses and email would come back for the next person on a shared computer, even after the session or the signed link had ended. With history encryption, Inertia stores the page's props encrypted, with a key kept in the browser's session storage. The key stays there until Inertia clears the history or the browser tab closes. The session ending or a signed link expiring doesn't remove it, so the pages can still be decrypted in that tab.
 
-Clear that history when a shopper signs out, so their pages can't be decrypted afterwards. Call `Inertia::clearHistory()` in your logout action:
+Clear that history when a shopper signs out, so their pages can't be decrypted afterwards. Call `Inertia::clearHistory()` in your logout action. It only flags the session, and the next Inertia response carries the flag to the browser, so the logout's redirect target must render an Inertia page. After a redirect to a plain Blade page, the key stays in session storage:
 
 ```php
 // app/Http/Controllers/Auth/LogoutController.php

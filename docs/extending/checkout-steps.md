@@ -52,20 +52,36 @@ addFilter( 'ap.ecommerceStorefrontInertia.checkout.steps', function ( array $ste
 
 The step's component gets the step (`StorefrontCheckoutStep` in `-core`): its `key`, `label`, `component`, `number`, whether it's `complete`, `current` and `reachable`, and its `completeUrl`. Once the shopper has done what the step asks, the component posts to `completeUrl`, the `checkout.step` route (`checkout/steps/{step}`). The checkout redirects back on the next step.
 
-A step whose component does its own work (saving a date of birth, say) posts to your own route first, then to `completeUrl`.
+A step whose component does its own work (saving a date of birth, say) posts to your own route first, then to `completeUrl` once that request succeeds. With a `complete` callable, the server only counts the step as done after your route has saved what the callable checks. Here `/age-check` stands for your satellite's route: it validates the date, saves the check that `AgeChecks::passed()` reads, and redirects back.
 
 ```tsx
+import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { __, type StorefrontCheckoutStep } from '@artisanpack-ui/ecommerce-storefront-core';
 
 export function AgeCheck({ step }: { step: StorefrontCheckoutStep }) {
+  const [dateOfBirth, setDateOfBirth] = useState('');
+
   const confirm = () => {
-    if (null !== step.completeUrl) {
-      router.post(step.completeUrl, {}, { preserveScroll: true });
-    }
+    router.post('/age-check', { date_of_birth: dateOfBirth }, {
+      preserveScroll: true,
+      onSuccess: () => {
+        if (null !== step.completeUrl) {
+          router.post(step.completeUrl, {}, { preserveScroll: true });
+        }
+      },
+    });
   };
 
-  return <button type="button" onClick={confirm}>{__('I am 18 or older')}</button>;
+  return (
+    <div>
+      <label>
+        {__('Date of birth')}
+        <input type="date" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} />
+      </label>
+      <button type="button" onClick={confirm}>{__('Continue')}</button>
+    </div>
+  );
 }
 ```
 

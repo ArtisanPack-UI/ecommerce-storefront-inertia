@@ -57,7 +57,7 @@ addFilter( 'ap.ecommerceStorefrontInertia.catalog.productCard', function ( array
 } );
 ```
 
-A filter receives the value first and must return it. Every extra argument is passed to the callback, so declare only the ones you need. A filter that returns the wrong type is ignored and the storefront's own value is used.
+A filter receives the value first and must return it. Every extra argument is passed to the callback, so declare only the ones you need. What happens to a value of the wrong type depends on the filter. Some fall back to the storefront's own value, such as the product card or an order's status label. Lists such as the navigation, the footer links, and the product and cart sections become empty, so returning `null` from `layout.navigation` leaves the header with no navigation links (`StorefrontNavigation::header()` returns an empty list). Entries in a list that don't match the documented shape are dropped. Always return the value you received, changed or not.
 
 **Client hooks and registries** use `@artisanpack-ui/hooks-js`. The React and Vue storefronts fire the hooks named in `HOOKS` from `@artisanpack-ui/ecommerce-storefront-core`. `HOOKS.register` hands you the client registries, where you register the React or Vue component for each key your server side names:
 
@@ -104,5 +104,5 @@ The storefront also fires three actions during checkout: `ap.ecommerceStorefront
 - **Decide on the server.** Whether a section, button or step shows for this shopper, and what it shows, is decided on the server. Hiding something on the client is never a check, and every route your component calls must check its own rules.
 - **Send plain values.** Section and step props are sent to the browser as they are. The storefront drops anything that isn't a scalar, `null` or an array of them, but never send secrets or internal records.
 - **Translate labels per request.** Build labels with `__()` inside the filter callback (or pass a closure where a registry takes one), so they follow the request's locale. On the client, translate with `__()` from `-core`.
-- **A later registration with the same key replaces an earlier one,** on the server and in the client registries. The storefront registers its core product forms and payment drivers only for keys nobody registered first, so a satellite's registration wins either way.
+- **A later registration with the same key replaces an earlier one,** on the server and in the client registries. The storefront registers its core product forms and payment drivers only for keys nobody registered first, so a satellite's registration wins either way. The exception is a driver listed in the `payments.drivers` config: the storefront registers it when it boots, over any registration of the same key made before then, and without a props builder. Leave a satellite's driver out of `payments.drivers`.
 - **Write back with a redirect.** A component that changes data should post to a route that ends with a redirect back, so the page sends fresh props. Queue a toast with `ArtisanPackUI\EcommerceStorefrontInertia\Support\Toasts` to tell the shopper what happened. See [Toasts](frontend/toasts.md).

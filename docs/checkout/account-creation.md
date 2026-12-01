@@ -79,7 +79,7 @@ The action is resolved from the container, so constructor dependencies are injec
 
 ## Writing your own action
 
-Swap the action when registration needs more: a username, extra consent, another user model. Extending the default keeps its linking and sign-in:
+Swap the action when registration needs more: a username, extra consent, another user model. Extending the default keeps its linking and sign-in. The default saves the user inside a database transaction, and only then signs them in. To add a required column, such as a username, fill it on the model that `userModel()` returns, so the user is inserted with it in that same save:
 
 ```php
 <?php
@@ -88,15 +88,17 @@ declare( strict_types=1 );
 
 namespace App\Actions;
 
-use App\Models\User;
 use ArtisanPackUI\Ecommerce\Models\Order;
 use ArtisanPackUI\EcommerceStorefrontInertia\Actions\CreateCustomerAccount;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class CreateShopAccount extends CreateCustomerAccount
 {
+	protected ?Order $order = null;
+
 	public function passwordRules(): array
 	{
 		return [ 'required', 'string', 'max:255', Password::min( 12 )->mixedCase()->numbers() ];
@@ -104,16 +106,25 @@ class CreateShopAccount extends CreateCustomerAccount
 
 	public function create( Order $order, string $password ): Authenticatable
 	{
-		$user = parent::create( $order, $password );
+		$this->order = $order;
 
-		if ( $user instanceof User ) {
-			$user->forceFill( [ 'username' => Str::before( (string) $order->email, '@' ) . '-' . $user->getKey() ] )->save();
+		return parent::create( $order, $password );
+	}
+
+	protected function userModel(): Model&Authenticatable
+	{
+		$user = parent::userModel();
+
+		if ( null !== $this->order ) {
+			$user->forceFill( [ 'username' => Str::before( (string) $this->order->email, '@' ) . '-' . Str::lower( Str::random( 8 ) ) ] );
 		}
 
 		return $user;
 	}
 }
 ```
+
+The default fills `name`, `email`, and `password` on top of that model and saves it once, so a failed insert rolls back without creating or signing in a user.
 
 Or implement the contract yourself, for example to create the user in an external directory:
 
@@ -127,6 +138,7 @@ namespace App\Actions;
 use App\Services\Directory;
 use ArtisanPackUI\Ecommerce\Models\Order;
 use ArtisanPackUI\Ecommerce\Services\CustomerService;
+use ArtisanPackUI\Ecommerce\Services\CustomerStatsService;
 use ArtisanPackUI\EcommerceStorefrontInertia\Contracts\CreatesCustomerAccounts;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Auth;
@@ -137,6 +149,7 @@ class CreateDirectoryAccount implements CreatesCustomerAccounts
 	public function __construct(
 		protected Directory $directory,
 		protected CustomerService $customers,
+		protected CustomerStatsService $stats,
 	) {
 	}
 
@@ -157,8 +170,15 @@ class CreateDirectoryAccount implements CreatesCustomerAccounts
 		// Never hands an existing customer record to an unverified email.
 		$customer = $this->customers->customerForUser( $user, true );
 
-		if ( null !== $customer ) {
-			Order::query()->whereKey( $order->getKey() )->whereNull( 'customer_id' )->update( [ 'customer_id' => $customer->id, 'is_claimed' => true ] );
+		$attached = null !== $customer && 1 === Order::query()
+			->whereKey( $order->getKey() )
+			->whereNull( 'customer_id' )
+			->update( [ 'customer_id' => $customer->id, 'is_claimed' => true ] );
+
+		// The same side effects the default action runs after attaching the order.
+		if ( $attached ) {
+			doAction( 'ap.ecommerce.customer.orderClaimed', $customer, $order->refresh() );
+			$this->stats->recalculate( $customer );
 		}
 
 		Auth::login( $user );

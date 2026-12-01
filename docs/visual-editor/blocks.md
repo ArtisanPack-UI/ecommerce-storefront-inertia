@@ -44,7 +44,7 @@ Single Product, Product Gallery, Price, Add-to-Cart Button, Reviews and Related 
 3. in an editor preview only, the product being edited, when the preview request names the `products` resource and its id;
 4. in an editor preview only, the newest storefront-visible product, shown under a "Sample product" notice that explains a product page shows its own product.
 
-On the site, a product block with no product renders nothing. Leave `productId` at `0` to follow the page.
+On the site, a product block with no product renders nothing. The one exception is Related Products with `type` set to `cross_sell`, which shows cross-sells for the shopper's cart instead. Leave `productId` at `0` to follow the page.
 
 `ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext` is request-scoped. The storefront's controllers set the page name and, where there is one, the product, category, tag or order before rendering. If you render blocks on your own routes, set it yourself:
 

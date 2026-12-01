@@ -138,6 +138,7 @@
     "Change your email": "メールアドレスを変更",
     "Change your password": "パスワードを変更",
     "Check back soon. It may be restocked, and similar pieces are below.": "またのちほどご確認ください。再入荷する場合があります。似た商品を下に表示しています。",
+    "Check that inertia.entry in config/artisanpack/ecommerce-storefront-inertia.php points at your :stack entry (:entry by default), or run again with --force.": "config/artisanpack/ecommerce-storefront-inertia.php の inertia.entry が :stack のエントリー（既定は :entry）を指しているか確認するか、--force を付けて再実行してください。",
     "Check the :label.": ":labelを確認してください。",
     "Check the address, or use a different one.": "住所を確認するか、別の住所を使用してください。",
     "Check the order number and use the same email as at checkout.": "注文番号を確認し、購入手続き時と同じメールアドレスを使用してください。",

@@ -14,7 +14,9 @@ These steps set the storefront up with `@artisanpack-ui/ecommerce-storefront-rea
 php artisan ecommerce-storefront-inertia:install --stack=react
 ```
 
-It publishes the config with `inertia.stack` set to `react` and `inertia.entry` set to `resources/js/ecommerce-storefront.tsx`, and publishes the root view. See [Artisan Commands](../reference/commands.md).
+It publishes the config with `inertia.stack` set to `react` and `inertia.entry` set to `resources/js/ecommerce-storefront.tsx`, and publishes the root view.
+
+> **Note:** When the config is already published, the command writes `'stack'` and `'entry'` only while both still hold the package's defaults, and always together. A config that names Vue, or that you've customized, is left alone, and the command warns about each of `inertia.stack` and `inertia.entry` that doesn't match React. Then `inertia.stack` must be `react` and `inertia.entry` must point at your React entry (`resources/js/ecommerce-storefront.tsx` by default), or the root view keeps loading the Vue entry. Fix them by hand. Running the command again with `--force` also fixes them, but it replaces the config file and every published view, including a root view you've customized, so back those up first. See [Artisan Commands](../reference/commands.md).
 
 ## 2. Install the npm packages
 

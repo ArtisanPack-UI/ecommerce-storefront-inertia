@@ -26,6 +26,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\Catalog\CatalogListing;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\AccountPages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\PrivatePages;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\ProductViewGuard;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\Toasts;
 use Illuminate\Http\RedirectResponse;
@@ -191,6 +192,10 @@ class DownloadController extends Controller
      */
     public function file( Request $request, int $download ): Response
     {
+        if ( ProductViewGuard::isPrefetch( $request ) ) {
+            return $this->prefetchRefused();
+        }
+
         try {
             return $this->deliver( $request, $download, DigitalDownloadService::MODE_DOWNLOAD, true );
         } catch ( DigitalDownloadException $exception ) {
@@ -215,6 +220,10 @@ class DownloadController extends Controller
      */
     public function stream( Request $request, int $download ): Response
     {
+        if ( ProductViewGuard::isPrefetch( $request ) ) {
+            return $this->prefetchRefused();
+        }
+
         try {
             return $this->deliver( $request, $download, DigitalDownloadService::MODE_STREAM, DigitalFileStreamer::startsStream( $request ) );
         } catch ( DigitalDownloadException $exception ) {
@@ -339,6 +348,19 @@ class DownloadController extends Controller
         $entitlement = app( DigitalDownloadService::class )->redeemOwned( $customer, $download, $mode, $request, $counted );
 
         return PrivatePages::keep( app( DigitalFileStreamer::class )->respond( $entitlement, $request, $mode ) );
+    }
+
+    /**
+     * The answer to a browser prefetch of a file or stream link: nothing,
+     * and no download spent, since the shopper may never follow it.
+     *
+     * @since 1.0.0
+     *
+     * @return Response
+     */
+    protected function prefetchRefused(): Response
+    {
+        return PrivatePages::keep( response()->noContent() );
     }
 
     /**

@@ -24,7 +24,7 @@ The product page sends the form as `form: { component, props }` (`StorefrontPurc
 | `digital` | `DigitalForm` | Digital products |
 | `options` | `OptionsForm` | Any product type with storefront options and no form of its own |
 
-The classes are in `ArtisanPackUI\EcommerceStorefrontInertia\Forms`, and the list is `EcommerceStorefrontInertiaServiceProvider::PRODUCT_FORMS`. A product type that implements the engine's `ProvidesStorefrontOptions` and has no form of its own falls back to `options` (`ProductFormRegistry::OPTIONS_FORM`). A product whose type package is uninstalled gets no form.
+The classes are in `ArtisanPackUI\EcommerceStorefrontInertia\Forms`, and the list is `EcommerceStorefrontInertiaServiceProvider::PRODUCT_FORMS`. A product type that implements the engine's `ProvidesStorefrontOptions` and has no form of its own falls back to `options` (`ProductFormRegistry::OPTIONS_FORM`). A product of an installed type with no form (and no storefront options) gets `form: null`. A product whose type package is uninstalled never reaches the form: `ProductPagePresenter::find()` rejects it, so its product page returns 404.
 
 ## Server registry
 

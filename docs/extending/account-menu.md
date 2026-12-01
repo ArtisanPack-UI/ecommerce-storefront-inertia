@@ -28,12 +28,13 @@ Register the entry with the engine's registry in your service provider's `boot()
 ```php
 use ArtisanPackUI\Ecommerce\Models\Customer;
 use ArtisanPackUI\Ecommerce\Registries\AccountMenuRegistry;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
 
 public function boot(): void
 {
 	app( AccountMenuRegistry::class )->register( 'loyalty', [
 		'label'     => fn (): string => __( 'Points' ),
-		'route'     => 'artisanpack.ecommerce.account.loyalty',
+		'route'     => StorefrontRoutes::name( 'loyalty', StorefrontRoutes::ACCOUNT ),
 		'icon'      => 'star',
 		'position'  => 45,
 		'visible'   => fn ( ?Customer $customer ): bool => null !== $customer,
@@ -77,7 +78,7 @@ Route::prefix( StorefrontRoutes::pathPrefix( StorefrontRoutes::ACCOUNT ) )
 	} );
 ```
 
-`StorefrontRoutes::middleware()` is the `account.middleware` config (`web` and `auth` by default) plus the storefront's Inertia middleware, which shares the `ecommerceStorefront` prop and uses the storefront's root view. The name prefix is `account.route_name_prefix` (`artisanpack.ecommerce.account.` by default), which is why the entry above names `artisanpack.ecommerce.account.loyalty`.
+`StorefrontRoutes::middleware()` is the `account.middleware` config (`web` and `auth` by default) plus the storefront's Inertia middleware, which shares the `ecommerceStorefront` prop and uses the storefront's root view. The name prefix is `account.route_name_prefix` (`artisanpack.ecommerce.account.` by default). The entry above builds its route name with `StorefrontRoutes::name( 'loyalty', StorefrontRoutes::ACCOUNT )`, so it follows that prefix (`artisanpack.ecommerce.account.loyalty` by default).
 
 Render the page with `ArtisanPackUI\EcommerceStorefrontInertia\Support\AccountPages::render()`. It adds the `shell` prop, marks the page private (never indexed or cached, history encrypted) and sets its title:
 
@@ -99,7 +100,7 @@ class LoyaltyAccountController
 }
 ```
 
-`AccountPages::customer()` returns the signed-in shopper's customer record, or `null`. Pass `true` as the second argument to create one when there is none; it still never creates one under an email the user hasn't verified.
+`AccountPages::customer()` returns the signed-in shopper's customer record, or `null`. Pass `true` as the second argument to create one when there is none. When the user model implements `MustVerifyEmail`, nothing is created until the user has verified their email. For other user models, the engine creates a new record only when no customer has the user's email yet, and never hands them an existing one.
 
 Your page component is your own, so resolve it in your Inertia entry beside the storefront's pages. See [Your own Inertia entry](../installation/own-inertia-entry.md). Draw it inside the storefront's account frame with the `shell` prop (`AccountShellProps` in `-core`) so it matches the core account pages.
 

@@ -138,6 +138,7 @@
     "Change your email": "Cambiar tu correo electrónico",
     "Change your password": "Cambiar tu contraseña",
     "Check back soon. It may be restocked, and similar pieces are below.": "Vuelve pronto. Puede que se reponga, y abajo tienes piezas similares.",
+    "Check that inertia.entry in config/artisanpack/ecommerce-storefront-inertia.php points at your :stack entry (:entry by default), or run again with --force.": "Comprueba que inertia.entry en config/artisanpack/ecommerce-storefront-inertia.php apunte a tu entrada de :stack (:entry por defecto), o vuelve a ejecutarlo con --force.",
     "Check the :label.": "Revisa el campo :label.",
     "Check the address, or use a different one.": "Revisa la dirección o usa otra.",
     "Check the order number and use the same email as at checkout.": "Comprueba el número de pedido y usa el mismo correo electrónico que en el pago.",

@@ -100,7 +100,7 @@ The shopper's first address becomes the default for both. Errors come back keyed
 
 The downloads page lists each file the shopper may download, with its version, downloads left, expiry and order, and a download button (or a play button for a streaming-only file), or an "Expired" or "No downloads left" state. License keys follow, with their product, state and activations. Both lists page separately (`?downloads=` and `?licenses=`).
 
-The file routes are plain responses, not Inertia pages, and only accept temporary signed links, so a cross-site request or a link prefetcher can't spend a download:
+The file routes are plain responses, not Inertia pages, and only accept temporary signed links, so another site can't build a link that spends a download:
 
 | Route | Link lasts | An expired or altered link |
 | --- | --- | --- |
@@ -116,6 +116,8 @@ use Illuminate\Support\Facades\URL;
 
 $url = URL::temporarySignedRoute( 'artisanpack.ecommerce.account.downloads.file', now()->addMinutes( 10 ), [ 'download' => $download->id ] );
 ```
+
+> **Note:** A request to a valid `downloads.file` or `downloads.stream` link with the shopper's session counts as a download. Prefetches, from the browser or Inertia's `<Link prefetch>` (both send `Purpose` or `Sec-Purpose: prefetch`), get an empty 204 answer and spend nothing. Render the links as a plain `<a>` anyway: a prefetch that sends neither header, from a browser extension or your own `fetch()`, would still count.
 
 ## Profile
 

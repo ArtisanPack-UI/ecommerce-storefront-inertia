@@ -66,7 +66,8 @@ Everything lives in the query string, with the Livewire storefront's parameter n
 | `per_page` | Page size |
 | `page` | Page |
 | `category`, `tag` | Category and tag filters |
-| `price_min`, `price_max` | Price range |
+| `price_min`, `price_max` | Price range, in minor units (cents) of `price_currency` |
+| `price_currency` | The currency code of the price range. Missing, it is the shopper's currency; when it isn't the shopper's currency, the range is dropped |
 | `attr` | Attribute values |
 | `in_stock`, `on_sale` | Toggles |
 | `rating` | Minimum rating |

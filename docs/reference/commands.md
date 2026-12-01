@@ -25,7 +25,7 @@ Sets the storefront up in a host application for a React or Vue front end.
 It:
 
 1. prints "Installing the ecommerce storefront for React." (or Vue);
-2. publishes `config/artisanpack/ecommerce-storefront-inertia.php` (tag `ecommerce-storefront-inertia-config`), then sets `inertia.stack` and `inertia.entry` for the stack. It only replaces the package defaults, so a config you already changed is left alone. If that config names another stack, it warns you to set `inertia.stack` yourself or run again with `--force`;
+2. publishes `config/artisanpack/ecommerce-storefront-inertia.php` (tag `ecommerce-storefront-inertia-config`), then sets `inertia.stack` and `inertia.entry` for the stack. It writes both together, and only while both still hold the package defaults, so a config you already changed is left alone and the two never name different stacks. It then warns about each of `inertia.stack` and `inertia.entry` that doesn't match the stack, telling you to fix it yourself or run again with `--force`;
 3. publishes the root view to `resources/views/vendor/ecommerce-storefront-inertia/app.blade.php` (tag `ecommerce-storefront-inertia-views`);
 4. prints the front-end steps for the stack:
    - the `npm install` line for the packages and the `npm install --save-dev` line for the Vite plugin;

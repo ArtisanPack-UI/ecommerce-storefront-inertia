@@ -642,33 +642,62 @@ namespace App\Actions;
 
 use App\Models\User;
 use ArtisanPackUI\Ecommerce\Models\Order;
+use ArtisanPackUI\Ecommerce\Services\CustomerService;
+use ArtisanPackUI\Ecommerce\Services\CustomerStatsService;
 use ArtisanPackUI\EcommerceStorefrontInertia\Contracts\CreatesCustomerAccounts;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
 class CreateShopperAccount implements CreatesCustomerAccounts
 {
+	public function __construct(
+		protected CustomerService $customers,
+		protected CustomerStatsService $stats,
+	) {
+	}
+
 	public function passwordRules(): array
 	{
-		return [ Password::min( 12 ) ];
+		return [ 'required', 'string', 'max:255', Password::min( 12 ) ];
 	}
 
 	public function emailIsAvailable( string $email ): bool
 	{
-		return ! User::query()->where( 'email', mb_strtolower( $email ) )->exists();
+		return ! User::query()->whereRaw( 'LOWER(email) = ?', [ mb_strtolower( trim( $email ) ) ] )->exists();
 	}
 
 	public function create( Order $order, string $password ): Authenticatable
 	{
-		$user = User::query()->create( [
-			'name'     => $order->email,
-			'email'    => $order->email,
-			'password' => Hash::make( $password ),
-		] );
+		[ $user, $customer, $attached ] = DB::transaction( function () use ( $order, $password ): array {
+			$user = User::query()->create( [
+				'name'     => (string) $order->email,
+				'email'    => (string) $order->email,
+				'password' => Hash::make( $password ),
+			] );
+
+			// Creates a customer when none has the email; hands over an existing one only once the email is verified.
+			$customer = $this->customers->customerForUser( $user, true );
+			$attached = null !== $customer && 1 === Order::query()
+				->whereKey( $order->getKey() )
+				->whereNull( 'customer_id' )
+				->update( [ 'customer_id' => $customer->id, 'is_claimed' => true ] );
+
+			return [ $user, $customer, $attached ];
+		} );
+
+		if ( $attached ) {
+			doAction( 'ap.ecommerce.customer.orderClaimed', $customer, $order->refresh() );
+			$this->stats->recalculate( $customer );
+		}
+
+		event( new Registered( $user ) );
 
 		Auth::login( $user );
+		session()->regenerate();
 
 		return $user;
 	}
@@ -3822,5 +3851,6 @@ These public classes hold the logic of particular built-in pages. They are publi
 | `CartFeedback::current(): array` | The feedback the previous request flashed: `announcement`, `removedLine`, `restoredLineId`. |
 | `ProductViewGuard::skipNext(): void` | Leaves the next product page load (a write's redirect back) out of `ap.ecommerce.product.viewed`. |
 | `ProductViewGuard::shouldRecord( Request $request ): bool` | Whether a product page request records a view; partial reloads, prefetches, redirects back from writes and query-only visits don't. |
+| `ProductViewGuard::isPrefetch( Request $request ): bool` | Whether the request is a browser prefetch (`Purpose` or `Sec-Purpose` contains `prefetch`). Prefetches record no product view and spend no download. |
 
 `CartFeedback` constants: `REMOVED_LINE`, `FLASH`, `REMOVED_TOAST_ID` (`ecommerce-cart-line-removed`). `ProductViewGuard::SESSION_KEY` is `ecommerce-storefront-inertia.skip-product-view`.

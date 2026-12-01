@@ -141,6 +141,8 @@ createInertiaApp({
 });
 ```
 
+These entries render on the client, for an app without SSR. If your app renders on the server (step 5), keep its client entry hydrating the server's markup: `hydrateRoot(el, <App {...props} />)` from `react-dom/client` in place of `createRoot(el).render(...)`, or `createSSRApp` in place of `createApp` in Vue. The resolver and props stay the same.
+
 `resolveAppPage` stands for whatever your app resolves pages with today. Storefront pages set their own layout, so your resolver shouldn't wrap them in your app's layout.
 
 The storefront's page names, and the resolver convention behind `resolveEcommerceStorefrontPage()`, are in [Pages](../frontend/pages.md).
