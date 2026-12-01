@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware;
 
+use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\CartDrawerPresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\SharedProps;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSsr;
 use Closure;
@@ -21,7 +22,8 @@ use Inertia\Middleware;
 
 /**
  * Renders storefront pages into the storefront's root view and shares the props every
- * storefront page reads, under the `ecommerceStorefront` key.
+ * storefront page reads, under the `ecommerceStorefront` key, and the cart drawer's
+ * contents under `ecommerceStorefrontCart` (optional: see CartDrawerPresenter).
  *
  * Registered as `ecommerce-storefront.inertia` and added last to the storefront route
  * group, so it runs after any Inertia middleware the host has in its `web`
@@ -91,7 +93,8 @@ class HandleStorefrontInertiaRequests extends Middleware
     }
 
     /**
-     * The props shared with every storefront page.
+     * The props shared with every storefront page: the layout's, and the
+     * cart drawer's (loaded only on request, or when it opens).
      *
      * @since 1.0.0
      *
@@ -103,7 +106,8 @@ class HandleStorefrontInertiaRequests extends Middleware
     {
         return [
             ...parent::share( $request ),
-            SharedProps::KEY => static fn (): array => SharedProps::resolve( $request ),
+            SharedProps::KEY          => static fn (): array => SharedProps::resolve( $request ),
+            CartDrawerPresenter::PROP => CartDrawerPresenter::prop(),
         ];
     }
 }

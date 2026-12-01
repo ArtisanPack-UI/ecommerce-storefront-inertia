@@ -5,7 +5,8 @@ declare( strict_types=1 );
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages;
 
 it( 'names pages EcommerceStorefront/ followed by the Livewire component path', function (): void {
-    expect( Pages::CATALOG_INDEX )->toBe( 'EcommerceStorefront/Catalog/Index' );
+    expect( Pages::CATALOG_INDEX )->toBe( 'EcommerceStorefront/Catalog/Index' )
+        ->and( Pages::CART_INDEX )->toBe( 'EcommerceStorefront/Cart/Index' );
 } );
 
 it( 'names the order pages after the Livewire components they port', function (): void {

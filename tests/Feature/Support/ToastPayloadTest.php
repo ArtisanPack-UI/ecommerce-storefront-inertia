@@ -33,6 +33,11 @@ it( 'keeps a toast id so a later toast can replace it', function (): void {
         ->toBe( 'ecommerce-cart-line-removed' );
 } );
 
+it( 'keeps a post action to a path on this site, for Undo', function (): void {
+    expect( ToastPayload::make( 'success', 'Removed', null, [ 'action' => [ 'label' => 'Undo', 'url' => '/shop/cart/undo', 'method' => 'post' ] ] )['action'] )
+        ->toBe( [ 'label' => 'Undo', 'url' => '/shop/cart/undo', 'method' => 'post' ] );
+} );
+
 it( 'drops options it does not know or trust', function ( array $options ): void {
     expect( ToastPayload::make( 'error', 'Oops', null, $options ) )
         ->toBe( [ 'title' => 'Oops', 'description' => null, 'color' => 'error' ] );
@@ -48,6 +53,8 @@ it( 'drops options it does not know or trust', function ( array $options ): void
     'call action'          => [ [ 'action' => [ 'label' => 'Undo', 'call' => 'undoRemove' ] ] ],
     'empty label'          => [ [ 'action' => [ 'label' => ' ', 'url' => '/cart' ] ] ],
     'action without label' => [ [ 'action' => [ 'url' => '/cart' ] ] ],
+    'post to another site' => [ [ 'action' => [ 'label' => 'Undo', 'url' => 'https://evil.test/undo', 'method' => 'post' ] ] ],
+    'post protocol-rel'    => [ [ 'action' => [ 'label' => 'Undo', 'url' => '//evil.test/undo', 'method' => 'post' ] ] ],
 ] );
 
 it( 'tells a toast from other values', function ( mixed $value, bool $valid ): void {

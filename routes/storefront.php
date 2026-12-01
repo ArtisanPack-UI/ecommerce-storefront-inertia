@@ -21,6 +21,8 @@ declare( strict_types=1 );
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\AddressFormatController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\BackInStockController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartAddController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartMergeController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CatalogController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CurrencyController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\OrderController;
@@ -71,6 +73,25 @@ Route::prefix( StorefrontRoutes::pathPrefix() )
         // JSON: the shopper's recently viewed products.
         Route::get( 'recently-viewed', [ RecentlyViewedController::class, 'show' ] )->name( 'recently-viewed' );
         // --- End product page (#5) -----------------------------------------
+
+        // --- Cart (#6) -----------------------------------------------------
+        // The cart page (Livewire's `Cart\Index`), then the changes made on
+        // it and in the cart drawer (`Cart\Drawer`): a line's quantity (0
+        // removes it), removing a line and undoing that, the coupon, and the
+        // shipping estimate (JSON quotes, then choosing a rate). The drawer's
+        // contents are the optional `ecommerceStorefrontCart` shared prop.
+        Route::get( 'cart', [ CartController::class, 'index' ] )->name( 'cart' );
+        Route::patch( 'cart/lines/{line}', [ CartController::class, 'update' ] )->whereNumber( 'line' )->name( 'cart.lines.update' );
+        Route::delete( 'cart/lines/{line}', [ CartController::class, 'remove' ] )->whereNumber( 'line' )->name( 'cart.lines.destroy' );
+        Route::post( 'cart/undo', [ CartController::class, 'undo' ] )->name( 'cart.undo' );
+        Route::post( 'cart/coupon', [ CartController::class, 'applyCoupon' ] )->name( 'cart.coupon' );
+        Route::delete( 'cart/coupon', [ CartController::class, 'removeCoupon' ] )->name( 'cart.coupon.destroy' );
+        Route::post( 'cart/shipping-rates', [ CartController::class, 'quoteShipping' ] )->name( 'cart.shipping-rates' );
+        Route::post( 'cart/shipping', [ CartController::class, 'selectShipping' ] )->name( 'cart.shipping' );
+
+        // The cart merge prompt's answer (Livewire's `Cart\MergePrompt`).
+        Route::post( 'cart/merge', [ CartMergeController::class, 'resolve' ] )->name( 'cart.merge' );
+        // --- End cart (#6) -------------------------------------------------
 
         // --- Orders (#8) ---------------------------------------------------
         // The confirmation page (a guest brings the signed `token` query),

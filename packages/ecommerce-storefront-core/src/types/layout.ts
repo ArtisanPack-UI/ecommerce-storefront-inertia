@@ -5,6 +5,7 @@
  * @since 1.0.0
  */
 
+import type { StorefrontCartMerge } from './cart';
 import type { StorefrontCurrencySwitcher } from './components';
 
 /**
@@ -82,13 +83,18 @@ export interface StorefrontLayout {
   };
   /** The search page and whether "/" focuses the header search. */
   search: { url: string | null; shortcut: boolean };
-  /** The cart page and the number of units in the cart. */
+  /**
+   * The cart page and the number of units in the cart. The drawer's lines
+   * are the separate `ecommerceStorefrontCart` prop (`StorefrontCartDrawer`).
+   */
   cart: {
     url: string | null;
     count: number;
     /** True right after an add when `cart.after_add` is `drawer`: open the cart drawer. */
     open: boolean;
   };
+  /** The cart merge prompt, while a signed-in shopper's carts wait to be combined. */
+  cartMerge: StorefrontCartMerge | null;
   /** The currency switcher. */
   currency: StorefrontCurrencySwitcher;
 }

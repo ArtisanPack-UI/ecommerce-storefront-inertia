@@ -41,7 +41,11 @@ use Throwable;
  *   sign-out, profile and password URLs from `auth.*` (null when a route
  *   isn't registered).
  * - `search`: the search page URL and whether the "/" shortcut is on.
- * - `cart`: the cart page URL and the item count for the header button.
+ * - `cart`: the cart page URL, the item count for the header button, and
+ *   whether the drawer opens now (its lines are the separate
+ *   `ecommerceStorefrontCart` prop, {@see CartDrawerPresenter}).
+ * - `cartMerge`: the cart merge prompt while a signed-in shopper's carts
+ *   wait to be combined, else null ({@see CartMergePresenter}).
  * - `currency`: the currency switcher ({@see CurrencySwitcherPresenter}).
  *
  * A page that wants the checkout's slim secure header passes
@@ -117,6 +121,7 @@ final class LayoutPresenter
                 // True right after an add when `cart.after_add` is `drawer` (#5).
                 'open'  => CartAdditions::pull()['openCart'],
             ],
+            'cartMerge'     => CartMergePresenter::present( $user ),
             'currency'      => CurrencySwitcherPresenter::present(),
         ];
     }

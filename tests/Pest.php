@@ -366,3 +366,94 @@ if ( ! function_exists( 'placedOrder' ) ) {
         return $order->refresh();
     }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Cart helpers (#6)
+|--------------------------------------------------------------------------
+*/
+
+if ( ! function_exists( 'shopperCartWith' ) ) {
+    /**
+     * A guest cart holding `$quantity` of each product, whose cookie the
+     * test's next requests (JSON ones too) send.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<int, Product>  $products  Products to add.
+     * @param  int                  $quantity  Units of each.
+     * @param  string               $currency  The cart's currency.
+     *
+     * @return ArtisanPackUI\Ecommerce\Models\Cart
+     */
+    function shopperCartWith( array $products, int $quantity = 1, string $currency = 'USD' ): ArtisanPackUI\Ecommerce\Models\Cart
+    {
+        $service = app( ArtisanPackUI\Ecommerce\Services\StorefrontCartService::class );
+        $cart    = $service->create( $currency );
+
+        foreach ( $products as $product ) {
+            $service->addItem( $cart, $product->id, null, $quantity );
+        }
+
+        // JSON requests send cookies only with credentials, as a browser's fetch would.
+        test()->withCredentials()->withCookie( ArtisanPackUI\Ecommerce\Support\GuestCartCookie::name(), (string) $cart->token );
+
+        return $cart->refresh();
+    }
+}
+
+if ( ! function_exists( 'percentCoupon' ) ) {
+    /**
+     * A coupon `$code` for `$percent`% off the cart, from a promotion
+     * called `$name`.
+     *
+     * @since 1.0.0
+     *
+     * @param  string  $code     The code.
+     * @param  int     $percent  The discount.
+     * @param  string  $name     The promotion's name.
+     *
+     * @return ArtisanPackUI\Ecommerce\Models\Coupon
+     */
+    function percentCoupon( string $code, int $percent, string $name = 'Spring sale' ): ArtisanPackUI\Ecommerce\Models\Coupon
+    {
+        $promotion = ArtisanPackUI\Ecommerce\Models\Promotion::factory()->coupon()->create( [ 'name' => $name ] );
+        ArtisanPackUI\Ecommerce\Models\PromotionAction::factory()->create( [ 'promotion_id' => $promotion->id, 'type' => 'percent-off-cart', 'config' => [ 'percent' => $percent ] ] );
+
+        return ArtisanPackUI\Ecommerce\Models\Coupon::factory()->create( [ 'promotion_id' => $promotion->id, 'code' => $code ] );
+    }
+}
+
+if ( ! function_exists( 'usShipping' ) ) {
+    /**
+     * A US zone with flat-rate shipping methods, label => amount.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, int>  $methods  Methods.
+     *
+     * @return void
+     */
+    function usShipping( array $methods = [ 'Standard' => 500 ] ): void
+    {
+        $zone = ArtisanPackUI\Ecommerce\Models\ShippingZone::factory()->create( [ 'name' => 'US', 'country_codes' => [ 'US' ] ] );
+
+        foreach ( array_keys( $methods ) as $position => $label ) {
+            ArtisanPackUI\Ecommerce\Models\ShippingMethod::factory()->create( [ 'zone_id' => $zone->id, 'key' => 'flat-rate', 'label' => $label, 'config' => [ 'amount' => $methods[ $label ] ], 'position' => $position ] );
+        }
+    }
+}
+
+if ( ! function_exists( 'cartPage' ) ) {
+    /**
+     * The cart page's props.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, mixed>
+     */
+    function cartPage(): array
+    {
+        return storefrontPage( 'cart' );
+    }
+}

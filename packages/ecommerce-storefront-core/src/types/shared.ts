@@ -26,8 +26,12 @@ export interface StorefrontToast {
   id?: string;
   /** An icon in place of the color's status icon. */
   icon?: string;
-  /** One button that opens a page; a toast with an action stays until dismissed. */
-  action?: { label: string; url: string };
+  /**
+   * One button; a toast with an action stays until dismissed. Without
+   * `method` it opens `url`; with `method: 'post'` it sends an Inertia POST
+   * visit to `url` (a path on this site), as the cart's "Undo" does.
+   */
+  action?: { label: string; url: string; method?: 'post' };
 }
 
 /**

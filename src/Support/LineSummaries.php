@@ -6,7 +6,7 @@
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
  *
- * @since      2.0.0
+ * @since      1.0.0
  */
 
 declare( strict_types=1 );
@@ -33,14 +33,14 @@ use Throwable;
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
  *
- * @since      2.0.0
+ * @since      1.0.0
  */
 final class LineSummaries
 {
     /**
      * Whether the engine can describe line options.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -52,7 +52,7 @@ final class LineSummaries
     /**
      * A cart line's summary.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  CartItem  $item  The line, with its product and variant loaded.
      *
@@ -86,7 +86,7 @@ final class LineSummaries
     /**
      * An order line's summary, from what was recorded when it was placed.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  OrderItem  $item  The line.
      *
@@ -112,7 +112,7 @@ final class LineSummaries
      * The engine's rows as texts: "Label: Value", or the value alone when a
      * row has no label (a variant name). Rows without a value are dropped.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param  mixed  $rows  The engine's `label`/`value` rows.
      *

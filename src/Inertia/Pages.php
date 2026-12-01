@@ -86,6 +86,15 @@ final class Pages
     public const PRODUCT_SHOW = self::PREFIX . 'Product/Show';
 
     /**
+     * The cart page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CART_INDEX = self::PREFIX . 'Cart/Index';
+
+    /**
      * The order confirmation page.
      *
      * @since 1.0.0
