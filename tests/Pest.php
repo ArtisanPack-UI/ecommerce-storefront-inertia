@@ -367,6 +367,51 @@ if ( ! function_exists( 'placedOrder' ) ) {
     }
 }
 
+if ( ! function_exists( 'verifiedShopper' ) ) {
+    /**
+     * A signed-in user whose model verifies emails and who has verified,
+     * with a customer record: one that may claim guest orders.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>  $customer  Customer attribute overrides.
+     *
+     * @return array{0: Tests\Fixtures\VerifiedUser, 1: ArtisanPackUI\Ecommerce\Models\Customer}
+     */
+    function verifiedShopper( array $customer = [] ): array
+    {
+        $user = Tests\Fixtures\VerifiedUser::query()->findOrFail( makeUser( [ 'email_verified_at' => now() ] )->id );
+
+        $record = ArtisanPackUI\Ecommerce\Models\Customer::factory()->create( $customer + [ 'user_id' => $user->id, 'email' => $user->email ] );
+
+        test()->actingAs( $user );
+
+        return [ $user, $record ];
+    }
+}
+
+if ( ! function_exists( 'accountPage' ) ) {
+    /**
+     * Visits an account route and returns the Inertia page's props.
+     *
+     * @since 1.0.0
+     *
+     * @param  string                $name        The route name after the account prefix, e.g. `orders.index`.
+     * @param  array<string, mixed>  $query       The query string.
+     * @param  array<string, mixed>  $parameters  The route parameters.
+     *
+     * @return array<string, mixed>
+     */
+    function accountPage( string $name, array $query = [], array $parameters = [] ): array
+    {
+        $url = ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes::url( $name, $parameters, false, ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes::ACCOUNT );
+
+        return test()->get( $url . ( [] === $query ? '' : '?' . http_build_query( $query ) ) )
+            ->assertOk()
+            ->viewData( 'page' )['props'];
+    }
+}
+
 /*
 |--------------------------------------------------------------------------
 | Cart helpers (#6)

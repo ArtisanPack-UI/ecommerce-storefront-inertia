@@ -123,6 +123,60 @@ final class Pages
     public const ACCOUNT_ORDER_SHOW = self::PREFIX . 'Account/OrderShow';
 
     /**
+     * The account dashboard.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_DASHBOARD = self::PREFIX . 'Account/Dashboard';
+
+    /**
+     * The shopper's order history.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_ORDERS = self::PREFIX . 'Account/Orders';
+
+    /**
+     * The shopper's address book.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_ADDRESSES = self::PREFIX . 'Account/Addresses';
+
+    /**
+     * The shopper's downloads and licence keys.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_DOWNLOADS = self::PREFIX . 'Account/Downloads';
+
+    /**
+     * The shopper's profile and notification preferences.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_PROFILE = self::PREFIX . 'Account/Profile';
+
+    /**
+     * Claiming guest orders.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const ACCOUNT_CLAIM = self::PREFIX . 'Account/Claim';
+
+    /**
      * Whether a page name belongs to the storefront.
      *
      * @since 1.0.0

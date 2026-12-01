@@ -6,7 +6,6 @@ use ArtisanPackUI\Ecommerce\Models\Order;
 use ArtisanPackUI\Ecommerce\Models\OrderItem;
 use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Presenters\OrderPresenter;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\LineSummaries;
-use Illuminate\Support\Facades\Route;
 
 afterEach( function (): void {
     removeAllFilters( 'ap.ecommerceStorefrontInertia.order.statusLabel' );
@@ -153,13 +152,7 @@ it( 'names an unknown gateway after its key', function (): void {
 
 it( 'turns an order into a list row linking to the account', function (): void {
     $order = placedOrder();
-
-    expect( OrderPresenter::row( $order )['url'] )->toBeNull();
-
-    Route::get( 'account/orders/{order}', static fn (): string => 'order' )->middleware( 'web' )->name( 'artisanpack.ecommerce.account.orders.show' );
-    app( 'router' )->getRoutes()->refreshNameLookups();
-
-    $row = OrderPresenter::row( $order );
+    $row   = OrderPresenter::row( $order );
 
     expect( $row )->toMatchArray( [ 'id' => $order->id, 'number' => $order->order_number, 'status' => 'Processing', 'color' => 'info', 'items' => 2 ] )
         ->and( $row['total']['formatted'] )->toBe( '$45.00' )

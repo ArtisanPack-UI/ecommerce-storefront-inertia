@@ -288,7 +288,8 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
     }
 
     /**
-     * Registers the storefront routes and the Inertia middleware alias.
+     * Registers the storefront and account routes and the Inertia
+     * middleware alias.
      *
      * Skipped when the routes are cached (the cache already holds them) or
      * when `storefront.routes_enabled` is false, for hosts that route the
@@ -311,6 +312,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         }
 
         $this->loadRoutesFrom( __DIR__ . '/../routes/storefront.php' );
+        $this->loadRoutesFrom( __DIR__ . '/../routes/account.php' );
     }
 
     /**
