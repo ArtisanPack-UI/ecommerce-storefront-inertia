@@ -1,0 +1,19 @@
+<?php
+
+declare( strict_types=1 );
+
+use ArtisanPackUI\EcommerceStorefrontInertia\Inertia\Pages;
+
+it( 'names pages EcommerceStorefront/ followed by the Livewire component path', function (): void {
+    expect( Pages::CATALOG_INDEX )->toBe( 'EcommerceStorefront/Catalog/Index' );
+} );
+
+it( 'tells storefront pages from the host\'s', function ( string $name, bool $isStorefront ): void {
+    expect( Pages::isStorefrontPage( $name ) )->toBe( $isStorefront );
+} )->with( [
+    'catalog'          => [ 'EcommerceStorefront/Catalog/Index', true ],
+    'nested'           => [ 'EcommerceStorefront/Product/Show', true ],
+    'host page'        => [ 'Catalog/Index', false ],
+    'bare prefix'      => [ 'EcommerceStorefront/', false ],
+    'prefix lookalike' => [ 'EcommerceStorefrontX/Catalog/Index', false ],
+] );

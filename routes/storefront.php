@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * Storefront routes.
+ *
+ * Every route is a controller action rendering an Inertia page, so the
+ * routes survive `route:cache`. Paths sit under `storefront.route_prefix`
+ * and names under `storefront.route_name_prefix`
+ * (`artisanpack.ecommerce.storefront.` by default, the names
+ * ecommerce-storefront-livewire uses). Every route runs
+ * `storefront.middleware`, then the storefront's Inertia middleware.
+ *
+ * @package    ArtisanPack_UI
+ * @subpackage EcommerceStorefrontInertia
+ *
+ * @since      1.0.0
+ */
+
+declare( strict_types=1 );
+
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\StorefrontPageController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix( StorefrontRoutes::pathPrefix() )
+    ->middleware( StorefrontRoutes::middleware() )
+    ->name( StorefrontRoutes::prefix() )
+    ->group( static function (): void {
+        Route::get( '/', [ StorefrontPageController::class, 'catalog' ] )->name( 'catalog' );
+    } );

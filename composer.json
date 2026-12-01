@@ -1,0 +1,82 @@
+{
+  "name": "artisanpack-ui/ecommerce-storefront-inertia",
+  "description": "Inertia storefront for the ArtisanPack UI ecommerce engine: routes, controllers and props for the React and Vue storefront front ends.",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "laravel",
+    "inertia",
+    "react",
+    "vue",
+    "ecommerce",
+    "storefront",
+    "checkout",
+    "artisanpack-ui"
+  ],
+  "autoload": {
+    "psr-4": {
+      "ArtisanPackUI\\EcommerceStorefrontInertia\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "authors": [
+    {
+      "name": "Jacob Martella",
+      "email": "me@jacobmartella.com"
+    }
+  ],
+  "require": {
+    "php": "^8.3",
+    "ext-intl": "*",
+    "artisanpack-ui/core": "^1.0",
+    "artisanpack-ui/ecommerce": "^1.1",
+    "artisanpack-ui/hooks": "^1.2",
+    "artisanpack-ui/security": "^1.0.3|^2.0",
+    "illuminate/support": "^12.0|^13.0",
+    "inertiajs/inertia-laravel": "^2.0|^3.0"
+  },
+  "require-dev": {
+    "artisanpack-ui/code-style": "^1.1",
+    "artisanpack-ui/code-style-pint": "^1.1",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "friendsofphp/php-cs-fixer": "^3.75",
+    "laravel/pint": "^1.26",
+    "orchestra/testbench": "^10.2|^11.0",
+    "pestphp/pest": "^4.0",
+    "pestphp/pest-plugin-laravel": "^4.0"
+  },
+  "suggest": {
+    "artisanpack-ui/media-library": "Responsive product, variant, and category images from the media library's conversions.",
+    "artisanpack-ui/seo": "Meta tags and JSON-LD through the SEO package's schema collector (^1.4).",
+    "artisanpack-ui/visual-editor": "Commerce blocks and editable product/category templates (^1.8)."
+  },
+  "scripts": {
+    "lint": [
+      "./vendor/bin/php-cs-fixer fix --dry-run --diff",
+      "./vendor/bin/phpcs"
+    ],
+    "fix": "./vendor/bin/php-cs-fixer fix",
+    "cs": "./vendor/bin/phpcs",
+    "cs:fix": "./vendor/bin/phpcbf",
+    "test": "./vendor/bin/pest",
+    "ecommerce:verify-satellite": "ecommerce-verify-satellite --allow-empty"
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "ArtisanPackUI\\EcommerceStorefrontInertia\\EcommerceStorefrontInertiaServiceProvider"
+      ]
+    }
+  }
+}

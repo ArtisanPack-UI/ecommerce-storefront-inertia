@@ -1,0 +1,65 @@
+<?php
+
+/**
+ * Storefront page names.
+ *
+ * @package    ArtisanPack_UI
+ * @subpackage EcommerceStorefrontInertia
+ *
+ * @since      1.0.0
+ */
+
+declare( strict_types=1 );
+
+namespace ArtisanPackUI\EcommerceStorefrontInertia\Inertia;
+
+/**
+ * The stack-neutral names of the storefront's Inertia pages.
+ *
+ * Every page name is `EcommerceStorefront/` followed by the screen's path, which
+ * mirrors the ecommerce-storefront-livewire component it ports
+ * (`Livewire\Catalog\Index` becomes `EcommerceStorefront/Catalog/Index`). The
+ * names carry no file extension or stack, so the same controller serves
+ * `@artisanpack-ui/ecommerce-storefront-react` and
+ * `@artisanpack-ui/ecommerce-storefront-vue`: each exports a resolver that maps
+ * these names to its own page components.
+ *
+ * @package    ArtisanPack_UI
+ * @subpackage EcommerceStorefrontInertia
+ *
+ * @since      1.0.0
+ */
+final class Pages
+{
+    /**
+     * The prefix every storefront page name starts with.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const PREFIX = 'EcommerceStorefront/';
+
+    /**
+     * The catalog (all products).
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CATALOG_INDEX = self::PREFIX . 'Catalog/Index';
+
+    /**
+     * Whether a page name belongs to the storefront.
+     *
+     * @since 1.0.0
+     *
+     * @param  string  $name  The page name.
+     *
+     * @return bool
+     */
+    public static function isStorefrontPage( string $name ): bool
+    {
+        return str_starts_with( $name, self::PREFIX ) && strlen( $name ) > strlen( self::PREFIX );
+    }
+}
