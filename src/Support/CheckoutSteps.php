@@ -29,7 +29,7 @@ use ArtisanPackUI\Ecommerce\Models\Cart;
  * addFilter( 'ap.ecommerceStorefrontInertia.checkout.steps', function ( array $steps, Cart $cart ): array {
  *     $steps['age-check'] = [
  *         'label'     => __( 'Date of birth' ),
- *         'component' => 'age-check-checkout-step',
+ *         'component' => 'age-check', // the client `checkoutSteps` registry key
  *         'before'    => 'payment', // optional; `review` by default
  *         'complete'  => fn ( Cart $cart ): bool => AgeChecks::passed( $cart ), // optional
  *     ];
@@ -38,13 +38,14 @@ use ArtisanPackUI\Ecommerce\Models\Cart;
  * } );
  * ```
  *
- * An added step is a Livewire component, mounted with a `step` prop (its
- * key). When the shopper has completed it, it dispatches
- * `ecommerce-checkout-step-completed` with `step: <key>` and the checkout
- * moves on. That event comes from the browser, so a step that must hold
+ * An added step's `component` names a React or Vue component in the
+ * client `checkoutSteps` registry (from `@artisanpack-ui/ecommerce-storefront-core`),
+ * rendered with the step's key. When the shopper has completed it, it
+ * posts to the `checkout.step` route (`checkout/steps/{step}`) and the
+ * checkout moves on. That request comes from the browser, so a step that must hold
  * the shopper back (an age check) gives a `complete` callable: the
  * checkout then asks it, on the server, whether the step is done — the
- * event alone no longer counts — and asks again just before the order is
+ * request alone no longer counts — and asks again just before the order is
  * placed. A step without one counts as done once it reports done (and
  * only when the shopper could reach it).
  *

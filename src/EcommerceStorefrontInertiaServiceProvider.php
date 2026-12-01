@@ -18,6 +18,7 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia;
 use ArtisanPackUI\Ecommerce\Models\Product as ProductModel;
 use ArtisanPackUI\Ecommerce\Registries\ProductTypeRegistry;
 use ArtisanPackUI\Ecommerce\Registries\SatelliteRegistry;
+use ArtisanPackUI\Ecommerce\Registries\SettingsRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Blocks\StorefrontBlocks;
 use ArtisanPackUI\EcommerceStorefrontInertia\Console\Commands\InstallCommand;
 use ArtisanPackUI\EcommerceStorefrontInertia\Forms\BundledForm;
@@ -28,8 +29,12 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Forms\PurchaseForm;
 use ArtisanPackUI\EcommerceStorefrontInertia\Forms\SimpleForm;
 use ArtisanPackUI\EcommerceStorefrontInertia\Forms\VariableForm;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Middleware\HandleStorefrontInertiaRequests;
+use ArtisanPackUI\EcommerceStorefrontInertia\Registries\PaymentDriverRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Registries\ProductFormRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\CategoryPaths;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\CheckoutLayout;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\CheckoutMarketingConsent;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\PaymentDriverProps;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCache;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
@@ -141,6 +146,7 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->app->scoped( StorefrontContext::class );
         $this->app->scoped( StorefrontSeo::class );
         $this->app->singleton( ProductFormRegistry::class );
+        $this->app->singleton( PaymentDriverRegistry::class );
 
         $this->registerTranslations();
     }
@@ -165,6 +171,9 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
         $this->registerCacheInvalidation();
         $this->registerListingFilter();
         $this->registerProductForms();
+        $this->registerPaymentDrivers();
+        $this->registerSettings();
+        $this->registerMarketingConsent();
         $this->registerOrderViewUrl();
         $this->registerVisualEditorBlocks();
     }
@@ -379,6 +388,62 @@ class EcommerceStorefrontInertiaServiceProvider extends ServiceProvider
     protected function registerVisualEditorBlocks(): void
     {
         StorefrontBlocks::boot( $this->app );
+    }
+
+    /**
+     * Registers the core payment drivers and the ones listed in
+     * `payments.drivers` (`driver => client component key`), leaving any a
+     * satellite registered first in place. Configured drivers win over
+     * core ones.
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerPaymentDrivers(): void
+    {
+        $registry = $this->app->make( PaymentDriverRegistry::class );
+
+        if ( ! $registry->has( 'redirect' ) ) {
+            $registry->register( 'redirect', 'redirect', static fn ( array $config ): array => PaymentDriverProps::redirect( $config ) );
+        }
+
+        if ( ! $registry->has( 'stripe-payment-element' ) ) {
+            $registry->register( 'stripe-payment-element', 'stripe-payment-element', static fn ( array $config ): array => PaymentDriverProps::stripe( $config ) );
+        }
+
+        foreach ( (array) config( self::CONFIG_KEY . '.payments.drivers', [] ) as $driver => $component ) {
+            if ( is_string( $driver ) && '' !== trim( $driver ) && is_string( $component ) && '' !== trim( $component ) ) {
+                $registry->register( $driver, $component );
+            }
+        }
+    }
+
+    /**
+     * Adds the store owner's checkout choices (layout, terms page) to the
+     * engine's settings, so the admin's settings screen can change them.
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerSettings(): void
+    {
+        CheckoutLayout::registerSettings( $this->app->make( SettingsRegistry::class ) );
+    }
+
+    /**
+     * Keeps the marketing consent given at checkout on the placed order
+     * and the customer, including for orders the provider's webhook
+     * places ({@see CheckoutMarketingConsent}).
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    protected function registerMarketingConsent(): void
+    {
+        CheckoutMarketingConsent::boot();
     }
 
     /**

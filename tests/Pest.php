@@ -502,3 +502,305 @@ if ( ! function_exists( 'cartPage' ) ) {
         return storefrontPage( 'cart' );
     }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Checkout helpers (#7)
+|--------------------------------------------------------------------------
+*/
+
+if ( ! function_exists( 'checkoutCart' ) ) {
+    /**
+     * The shopper's cart, holding `$quantity` of each product (a new $19
+     * "Mug" when none are given): the signed-in shopper's own cart, or a
+     * guest cart whose cookie the test's next requests send.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<int, Product>  $products  Products to add.
+     * @param  int                  $quantity  Units of each.
+     *
+     * @return ArtisanPackUI\Ecommerce\Models\Cart
+     */
+    function checkoutCart( array $products = [], int $quantity = 1 ): ArtisanPackUI\Ecommerce\Models\Cart
+    {
+        $products = [] === $products ? [ makeProduct( 1900, [ 'name' => 'Mug' ] ) ] : $products;
+
+        if ( ! auth()->check() ) {
+            return shopperCartWith( $products, $quantity );
+        }
+
+        $cart = app( ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart::class )->current( true );
+
+        foreach ( $products as $product ) {
+            app( ArtisanPackUI\Ecommerce\Services\StorefrontCartService::class )->addItem( $cart, $product->id, null, $quantity );
+        }
+
+        app()->forgetScopedInstances();
+
+        return $cart->refresh();
+    }
+}
+
+if ( ! function_exists( 'checkoutShipping' ) ) {
+    /**
+     * A shipping zone for `$countries` with flat-rate methods, label =>
+     * amount (or [ amount, delivery estimate ]).
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, array{0: int, 1: string}|int>  $methods    Methods.
+     * @param  array<int, string>                           $countries  Country codes.
+     *
+     * @return void
+     */
+    function checkoutShipping( array $methods = [ 'Standard' => 500 ], array $countries = [ 'US', 'CA' ] ): void
+    {
+        $zone = ArtisanPackUI\Ecommerce\Models\ShippingZone::factory()->create( [ 'name' => implode( '/', $countries ), 'country_codes' => $countries ] );
+
+        foreach ( array_keys( $methods ) as $position => $label ) {
+            [ $amount, $estimate ] = is_array( $methods[ $label ] ) ? $methods[ $label ] : [ $methods[ $label ], null ];
+
+            ArtisanPackUI\Ecommerce\Models\ShippingMethod::factory()->create( [
+                'zone_id'  => $zone->id,
+                'key'      => 'flat-rate',
+                'label'    => $label,
+                'config'   => array_filter( [ 'amount' => $amount, 'delivery_estimate' => $estimate ], static fn ( mixed $value ): bool => null !== $value ),
+                'position' => $position,
+            ] );
+        }
+    }
+}
+
+if ( ! function_exists( 'checkoutGateway' ) ) {
+    /**
+     * Registers a fake gateway whose payment UI is the `fake-driver`
+     * driver (client component `fake-driver`).
+     *
+     * @since 1.0.0
+     *
+     * @param  string  $key     The gateway key.
+     * @param  string  $label   Its name.
+     * @param  string  $driver  The driver its client config names.
+     *
+     * @return Tests\Fixtures\Gateways\FakeClientGateway
+     */
+    function checkoutGateway( string $key = 'fake', string $label = 'Fake card', string $driver = 'fake-driver' ): Tests\Fixtures\Gateways\FakeClientGateway
+    {
+        $gateway = new Tests\Fixtures\Gateways\FakeClientGateway( $key, $label, $driver );
+
+        app( ArtisanPackUI\Ecommerce\Registries\PaymentGatewayRegistry::class )->register( $key, $gateway );
+
+        $drivers = app( ArtisanPackUI\EcommerceStorefrontInertia\Registries\PaymentDriverRegistry::class );
+
+        if ( ! $drivers->has( 'fake-driver' ) ) {
+            $drivers->register( 'fake-driver', 'fake-driver' );
+        }
+
+        return $gateway;
+    }
+}
+
+if ( ! function_exists( 'keepCheckoutSession' ) ) {
+    /**
+     * Makes the test's next request look like the browser's next request:
+     * fresh request-scoped services, and the same session (its cookie and
+     * what the test put in it),
+     * so a guest's action tokens — bound to the session id — stay valid.
+     *
+     * @since 1.0.0
+     *
+     * @return void
+     */
+    function keepCheckoutSession(): void
+    {
+        app()->forgetScopedInstances();
+
+        // What the test itself put in the session reaches the request (the
+        // store reloads its handler's copy over nested keys), flash intact.
+        $store = session()->driver();
+        $store->getHandler()->write( $store->getId(), serialize( $store->all() ) );
+
+        test()->withCookie( (string) config( 'session.cookie' ), $store->getId() );
+    }
+}
+
+if ( ! function_exists( 'checkoutRoute' ) ) {
+    /**
+     * A checkout route's path, e.g. `checkout.contact`.
+     *
+     * @since 1.0.0
+     *
+     * @param  string                $name        The route name after the prefix.
+     * @param  array<string, mixed>  $parameters  The route parameters.
+     *
+     * @return string
+     */
+    function checkoutRoute( string $name = 'checkout', array $parameters = [] ): string
+    {
+        return ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes::url( $name, $parameters, false );
+    }
+}
+
+if ( ! function_exists( 'checkoutPage' ) ) {
+    /**
+     * The checkout page's props.
+     *
+     * @since 1.0.0
+     *
+     * @param  string|null  $step  The `step` query string.
+     *
+     * @return array<string, mixed>
+     */
+    function checkoutPage( ?string $step = null ): array
+    {
+        keepCheckoutSession();
+
+        return storefrontPage( 'checkout', null === $step ? [] : [ 'step' => $step ] );
+    }
+}
+
+if ( ! function_exists( 'checkoutPost' ) ) {
+    /**
+     * Submits a checkout step.
+     *
+     * @since 1.0.0
+     *
+     * @param  string                $name  The route name after `checkout.`, e.g. `contact`.
+     * @param  array<string, mixed>  $data  The submission.
+     *
+     * @return Illuminate\Testing\TestResponse
+     */
+    function checkoutPost( string $name, array $data = [] ): Illuminate\Testing\TestResponse
+    {
+        keepCheckoutSession();
+
+        return test()->from( checkoutRoute() )->post( checkoutRoute( 'checkout.' . $name ), $data );
+    }
+}
+
+if ( ! function_exists( 'checkoutStepUrl' ) ) {
+    /**
+     * The checkout URL a submit redirects to, on `$step`.
+     *
+     * @since 1.0.0
+     *
+     * @param  string  $step  The step.
+     *
+     * @return string
+     */
+    function checkoutStepUrl( string $step ): string
+    {
+        return ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes::url( 'checkout', [ 'step' => $step ] );
+    }
+}
+
+if ( ! function_exists( 'checkoutAtReview' ) ) {
+    /**
+     * Takes the checkout to the review step: contact, a US address, and the
+     * first shipping rate. Needs {@see checkoutShipping()}, a gateway and a
+     * cart.
+     *
+     * @since 1.0.0
+     *
+     * @param  string  $email  The email.
+     *
+     * @return array<string, mixed> The review step's props.
+     */
+    function checkoutAtReview( string $email = 'ada@example.test' ): array
+    {
+        checkoutPost( 'contact', [ 'email' => $email ] )->assertSessionHasNoErrors();
+        checkoutPost( 'address', [ 'shipping' => checkoutAddress(), 'billing_same_as_shipping' => true ] )->assertSessionHasNoErrors();
+
+        $rates = checkoutPage( 'shipping' )['shipping']['rates'];
+
+        checkoutPost( 'shipping', [ 'rate' => $rates[0]['id'] ] )->assertSessionHasNoErrors()->assertRedirect( checkoutStepUrl( 'review' ) );
+
+        return checkoutPage();
+    }
+}
+
+if ( ! function_exists( 'checkoutAtPaymentStep' ) ) {
+    /**
+     * Takes the checkout past review to the payment step, with the
+     * gateway's session set up.
+     *
+     * @since 1.0.0
+     *
+     * @param  string                $email   The email.
+     * @param  array<string, mixed>  $review  The review submission.
+     *
+     * @return array<string, mixed> The payment step's props.
+     */
+    function checkoutAtPaymentStep( string $email = 'ada@example.test', array $review = [] ): array
+    {
+        checkoutAtReview( $email );
+
+        checkoutPost( 'review', $review )->assertSessionHasNoErrors()->assertRedirect( checkoutStepUrl( 'payment' ) );
+
+        $page = checkoutPage( 'payment' );
+
+        expect( $page['step'] )->toBe( 'payment' );
+
+        return $page;
+    }
+}
+
+if ( ! function_exists( 'payAtCheckout' ) ) {
+    /**
+     * Has the fake gateway confirm the payment step's session and the
+     * driver report it, as a real driver would: this places the order.
+     *
+     * @since 1.0.0
+     *
+     * @param  array<string, mixed>                $page     The payment step's props.
+     * @param  Tests\Fixtures\Gateways\FakeGateway  $gateway  The gateway.
+     * @param  string|null                         $token    The action token (the page's by default).
+     *
+     * @return Illuminate\Testing\TestResponse
+     */
+    function payAtCheckout( array $page, Tests\Fixtures\Gateways\FakeGateway $gateway, ?string $token = null ): Illuminate\Testing\TestResponse
+    {
+        $reference = (string) $page['payment']['setup']['reference'];
+
+        $gateway->setStatus( $reference, ArtisanPackUI\Ecommerce\ValueObjects\PaymentSession::STATUS_AUTHORIZED );
+
+        return checkoutPost( 'payment.confirmed', [ 'reference' => $reference, 'token' => $token ?? $page['payment']['token'] ] );
+    }
+}
+
+if ( ! function_exists( 'payAtCheckoutThen' ) ) {
+    /**
+     * Makes the payment the shopper confirms come back as `$status` when
+     * the engine places the order, by changing it just before `finalize()`.
+     *
+     * @since 1.0.0
+     *
+     * @param  Tests\Fixtures\Gateways\FakeGateway  $gateway  The gateway.
+     * @param  string                               $status   The session status.
+     *
+     * @return void
+     */
+    function payAtCheckoutThen( Tests\Fixtures\Gateways\FakeGateway $gateway, string $status ): void
+    {
+        addAction( 'ap.ecommerceStorefrontInertia.checkout.beforePlaceOrder', static function ( ArtisanPackUI\Ecommerce\Models\Cart $cart ) use ( $gateway, $status ): void {
+            $gateway->setStatus( (string) $cart->payment_reference, $status );
+        } );
+    }
+}
+
+if ( ! function_exists( 'flashedToasts' ) ) {
+    /**
+     * The toasts queued for the next page, `title` => `description`.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, string|null>
+     */
+    function flashedToasts(): array
+    {
+        $toasts = (array) session( ArtisanPackUI\EcommerceStorefrontInertia\Support\Toasts::SESSION_KEY, [] );
+
+        return array_column( $toasts, 'description', 'title' );
+    }
+}

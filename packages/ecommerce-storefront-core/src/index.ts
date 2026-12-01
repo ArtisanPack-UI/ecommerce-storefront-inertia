@@ -43,6 +43,12 @@ export {
   toMinor,
 } from './money';
 
+export {
+  PAYMENT_FAILURE_MAX_LENGTH,
+  createRedirectDriver,
+  paymentFailureMessage,
+} from './checkout';
+
 export { jsonLdText, seoDocumentTitle, seoHeadTags } from './seo';
 export type { SeoHeadTag } from './seo';
 

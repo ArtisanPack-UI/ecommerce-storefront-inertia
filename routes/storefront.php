@@ -25,6 +25,8 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartAddController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CartMergeController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CatalogController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CheckoutController;
+use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CheckoutReturnController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\CurrencyController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\OrderController;
 use ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers\OrderLookupController;
@@ -99,6 +101,29 @@ Route::prefix( StorefrontRoutes::pathPrefix() )
         // The cart merge prompt's answer (Livewire's `Cart\MergePrompt`).
         Route::post( 'cart/merge', [ CartMergeController::class, 'resolve' ] )->name( 'cart.merge' );
         // --- End cart (#6) -------------------------------------------------
+
+        // --- Checkout (#7) -------------------------------------------------
+        // The checkout page (Livewire's `Checkout\Index`), then what its
+        // steps submit, each going back to the checkout on the next step:
+        // contact, address, the shipping rate (chosen straight away, then
+        // the step saved), a satellite's step, review, the payment method,
+        // and the payment driver's report (confirmed or failed). Placing a
+        // free or already-paid order, the payment session check Stripe's
+        // Payment Element makes (JSON), and the provider's return.
+        Route::get( 'checkout', [ CheckoutController::class, 'show' ] )->name( 'checkout' );
+        Route::get( 'checkout/return', CheckoutReturnController::class )->name( 'checkout.return' );
+        Route::post( 'checkout/contact', [ CheckoutController::class, 'contact' ] )->name( 'checkout.contact' );
+        Route::post( 'checkout/address', [ CheckoutController::class, 'address' ] )->name( 'checkout.address' );
+        Route::post( 'checkout/shipping-rate', [ CheckoutController::class, 'chooseRate' ] )->name( 'checkout.shipping-rate' );
+        Route::post( 'checkout/shipping', [ CheckoutController::class, 'shipping' ] )->name( 'checkout.shipping' );
+        Route::post( 'checkout/steps/{step}', [ CheckoutController::class, 'stepCompleted' ] )->where( 'step', '[a-z0-9][a-z0-9_\-]{0,63}' )->name( 'checkout.step' );
+        Route::post( 'checkout/review', [ CheckoutController::class, 'review' ] )->name( 'checkout.review' );
+        Route::post( 'checkout/gateway', [ CheckoutController::class, 'gateway' ] )->name( 'checkout.gateway' );
+        Route::post( 'checkout/payment/confirmed', [ CheckoutController::class, 'paymentConfirmed' ] )->name( 'checkout.payment.confirmed' );
+        Route::post( 'checkout/payment/failed', [ CheckoutController::class, 'paymentFailed' ] )->name( 'checkout.payment.failed' );
+        Route::post( 'checkout/payment/payable', [ CheckoutController::class, 'payable' ] )->name( 'checkout.payment.payable' );
+        Route::post( 'checkout/place', [ CheckoutController::class, 'place' ] )->name( 'checkout.place' );
+        // --- End checkout (#7) ---------------------------------------------
 
         // --- Orders (#8) ---------------------------------------------------
         // The confirmation page (a guest brings the signed `token` query),

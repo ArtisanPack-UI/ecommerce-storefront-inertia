@@ -18,6 +18,7 @@ use ArtisanPackUI\Ecommerce\Models\Order;
 use ArtisanPackUI\Ecommerce\Services\CustomerService;
 use ArtisanPackUI\Ecommerce\Services\CustomerStatsService;
 use ArtisanPackUI\EcommerceStorefrontInertia\Contracts\CreatesCustomerAccounts;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\CheckoutMarketingConsent;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
@@ -44,7 +45,7 @@ use RuntimeException;
  * built up under the email — is never handed to an unverified account;
  * the engine links it once the user verifies their email. The one
  * exception is a record this order's own marketing consent just created
- * (recorded in the order's `meta.marketing_consent`), which holds nothing else. When there
+ * ({@see CheckoutMarketingConsent}), which holds nothing else. When there
  * is no customer for the user, the order stays a guest order.
  *
  * The order just placed is attached to the customer. Earlier guest orders
@@ -61,15 +62,6 @@ use RuntimeException;
  */
 class CreateCustomerAccount implements CreatesCustomerAccounts
 {
-    /**
-     * The `orders.meta` key checkout records marketing consent under.
-     *
-     * @since 1.0.0
-     *
-     * @var string
-     */
-    public const CONSENT_META_KEY = 'marketing_consent';
-
     /**
      * @since 1.0.0
      *
@@ -180,7 +172,7 @@ class CreateCustomerAccount implements CreatesCustomerAccounts
             ->where( 'email', mb_strtolower( trim( (string) $order->email ) ) )
             ->first();
 
-        if ( null === $customer || ! self::consentCreated( $order->fresh() ?? $order, $customer ) ) {
+        if ( null === $customer || ! CheckoutMarketingConsent::createdCustomerFor( $order->fresh() ?? $order, $customer ) ) {
             return null;
         }
 
@@ -229,25 +221,5 @@ class CreateCustomerAccount implements CreatesCustomerAccounts
         }
 
         return mb_substr( (string) strstr( (string) $order->email, '@', true ) ?: (string) $order->email, 0, 255 );
-    }
-
-    /**
-     * Whether `$order`'s marketing-consent write created `$customer` (a
-     * guest's customer record that didn't exist before).
-     *
-     * @since 1.0.0
-     *
-     * @param  Order     $order     The order.
-     * @param  Customer  $customer  The customer record.
-     *
-     * @return bool
-     */
-    protected static function consentCreated( Order $order, Customer $customer ): bool
-    {
-        $consent = ( (array) ( $order->meta ?? [] ) )[ self::CONSENT_META_KEY ] ?? null;
-
-        return is_array( $consent )
-            && true === ( $consent['customer_created'] ?? false )
-            && (int) ( $consent['customer_id'] ?? 0 ) === (int) $customer->id;
     }
 }

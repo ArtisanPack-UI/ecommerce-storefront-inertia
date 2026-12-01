@@ -10,6 +10,7 @@ export * from './components';
 export * from './catalog';
 export * from './product';
 export * from './cart';
+export * from './checkout';
 export * from './order';
 export * from './seo';
 export * from './account';

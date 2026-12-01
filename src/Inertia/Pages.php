@@ -95,6 +95,15 @@ final class Pages
     public const CART_INDEX = self::PREFIX . 'Cart/Index';
 
     /**
+     * The checkout (both layouts).
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
+    public const CHECKOUT_INDEX = self::PREFIX . 'Checkout/Index';
+
+    /**
      * The order confirmation page.
      *
      * @since 1.0.0

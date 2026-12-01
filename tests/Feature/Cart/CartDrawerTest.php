@@ -50,7 +50,7 @@ it( 'lists the lines when the drawer asks for them, with the header count', func
         ->and( $props['ecommerceStorefrontCart']['count'] )->toBe( 2 )
         ->and( $props['ecommerceStorefrontCart']['lines'][0] )->toMatchArray( [ 'name' => 'Mug', 'quantity' => 2 ] )
         ->and( $props['ecommerceStorefrontCart']['totals']['subtotal']['formatted'] )->toBe( '$20.00' )
-        ->and( $props['ecommerceStorefrontCart']['urls'] )->toBe( [ 'cart' => url( '/shop/cart' ), 'checkout' => null, 'catalog' => url( '/shop' ) ] );
+        ->and( $props['ecommerceStorefrontCart']['urls'] )->toBe( [ 'cart' => url( '/shop/cart' ), 'checkout' => url( '/shop/checkout' ), 'catalog' => url( '/shop' ) ] );
 } );
 
 it( 'says when the cart is empty', function (): void {
