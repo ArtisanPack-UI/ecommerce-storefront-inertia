@@ -132,7 +132,7 @@ addFilter( 'ap.ecommerceStorefrontInertia.product.soldOut', function ( ?string $
 } );
 ```
 
-A key with anything but letters, numbers, `_`, `.`, `:` and `-` counts as `null`. The default notice is left out whenever "Notify me" is enabled for the product (`product.backInStockEnabled`) and the product has a purchase form, because the signup says the product is sold out. That check doesn't ask whether this form actually offers the signup: a sold-out product with no price in the cart's currency gets no signup and no default notice. To show a notice in that case, return your own key from `product.soldOut`; only the default `sold-out` key is left out.
+A key with anything but letters, numbers, `_`, `.`, `:` and `-` counts as `null`. The default notice is left out only while the purchase form actually offers its "Notify me" signup (`product.backInStockEnabled` is on, the product is sold out and has a price in the cart's currency), because the signup already says the product is sold out. A product the signup can't be offered for, such as one with no price in the cart's currency, keeps the notice. Your own key from `product.soldOut` is never left out.
 
 ## "Notify me" signup
 

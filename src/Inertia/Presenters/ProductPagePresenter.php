@@ -143,7 +143,7 @@ final class ProductPagePresenter
             'breadcrumbs'      => self::breadcrumbs( $product, $category ),
             'highlights'       => self::highlights( $product, $currency ),
             'form'             => null === $form ? null : [ 'component' => $form->key(), 'props' => $form->present( $state ) ],
-            'soldOut'          => StockStatus::OUT_OF_STOCK === $stock->status ? self::soldOut( $product, $variant, $form ) : null,
+            'soldOut'          => StockStatus::OUT_OF_STOCK === $stock->status ? self::soldOut( $product, $variant, $form, $state ) : null,
             'sections'         => $sections,
             'relatedProducts'  => Inertia::defer( static fn (): array => self::related( $product, $sections ), 'related' ),
             'feedback'         => [
@@ -262,15 +262,19 @@ final class ProductPagePresenter
     /**
      * The sold-out notice's client component (`product.soldOut`), or null.
      *
+     * The default notice is left out only while the purchase form offers
+     * its "Notify me" signup, which already says the product is sold out.
+     *
      * @since 1.0.0
      *
-     * @param  Product              $product  The product.
-     * @param  ProductVariant|null  $variant  The chosen variant.
-     * @param  PurchaseForm|null    $form     The purchase form.
+     * @param  Product               $product  The product.
+     * @param  ProductVariant|null   $variant  The chosen variant.
+     * @param  PurchaseForm|null     $form     The purchase form.
+     * @param  array<string, mixed>  $state    The form's page state (`variant`).
      *
      * @return array{component: string}|null
      */
-    public static function soldOut( Product $product, ?ProductVariant $variant, ?PurchaseForm $form ): ?array
+    public static function soldOut( Product $product, ?ProductVariant $variant, ?PurchaseForm $form, array $state = [] ): ?array
     {
         /**
          * Filters the notice a sold-out product shows: a client component key
@@ -289,7 +293,7 @@ final class ProductPagePresenter
         $notice = applyFilters( 'ap.ecommerceStorefrontInertia.product.soldOut', self::SOLD_OUT, $product, $variant );
 
         // The purchase form's "Notify me" alert already says it's sold out.
-        if ( self::SOLD_OUT === $notice && PurchaseForm::backInStockEnabled( $product ) && null !== $form ) {
+        if ( self::SOLD_OUT === $notice && null !== $form && $form->offersBackInStock( $state ) ) {
             return null;
         }
 

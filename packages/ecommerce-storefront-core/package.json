@@ -62,5 +62,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "@inertiajs/core": "^3.11.0",
+    "inertia-core-v2": "npm:@inertiajs/core@^2.3.29"
   }
 }

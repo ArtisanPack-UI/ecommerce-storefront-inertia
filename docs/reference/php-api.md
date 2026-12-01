@@ -3675,7 +3675,7 @@ These public classes hold the logic of particular built-in pages. They are publi
 | `ProductPagePresenter::defaultSections(): array` | The default sections below the summary, by key: `component`, `position` and `params`. |
 | `ProductPagePresenter::sections( Product $product, Request $request ): array` | The sections after the `product.sections` filter, as `{ key, component, props }` in position order. Constants: `REVIEWS_SECTION` (`reviews`), `RELATED_SECTION` (`related-products`), both `productSections` client registry keys. |
 | `ProductPagePresenter::related( Product $product, array $sections ): array` | The related-products sections' suggestions, by section key (the deferred `relatedProducts` prop). |
-| `ProductPagePresenter::soldOut( Product $product, ?ProductVariant $variant, ?PurchaseForm $form ): ?array` | The sold-out notice's client component (`product.soldOut` filter; `SOLD_OUT` is `sold-out`), or `null`. |
+| `ProductPagePresenter::soldOut( Product $product, ?ProductVariant $variant, ?PurchaseForm $form, array $state = [] ): ?array` | The sold-out notice's client component (`product.soldOut` filter; `SOLD_OUT` is `sold-out`), or `null`. The default is left out while the form offers its "Notify me" signup for `$state`. |
 | `ProductPagePresenter::showsReviews( Product $product ): bool` | Whether the page shows the reviews section, the only place shoppers can file a review. |
 | `ProductPagePresenter::find( string $slug ): ?Product` | The visible product for a slug, or `null`. |
 | `ProductPagePresenter::variant( Product $product, mixed $value ): ?ProductVariant` | A variant of the product from the query string, or `null`. |

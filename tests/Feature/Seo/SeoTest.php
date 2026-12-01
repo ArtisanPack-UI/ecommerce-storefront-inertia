@@ -55,6 +55,25 @@ function privateTestPage(): string
     return 'private-test-page';
 }
 
+it( 'prints the head tags the -core head-manager test replays', function (): void {
+    config()->set( 'app.name', 'Acme' );
+    makeProduct( 1900, [ 'name' => 'Linen shirt', 'slug' => 'linen-shirt', 'sku' => 'LINEN-1', 'short_description' => 'A breezy shirt.', 'description' => 'A breezy linen shirt.' ] );
+
+    $html = (string) $this->get( route( 'artisanpack.ecommerce.storefront.product', [ 'product' => 'linen-shirt' ] ) )->assertOk()->getContent();
+
+    preg_match( '#<head>(.*?)</head>#s', $html, $head );
+    preg_match_all( '#<(title|meta|link|script)\b[^>]* data-inertia>(?:.*?</\1>)?#s', $head[1] ?? '', $tags );
+
+    $printed = implode( "\n", $tags[0] ) . "\n";
+    $fixture = dirname( __DIR__, 3 ) . '/packages/ecommerce-storefront-core/tests/fixtures/seo-head.html';
+
+    if ( '1' === getenv( 'UPDATE_FIXTURES' ) ) {
+        file_put_contents( $fixture, $printed );
+    }
+
+    expect( $printed )->toBe( (string) file_get_contents( $fixture ), 'The root view\'s head tags changed: rerun with UPDATE_FIXTURES=1 and check packages/ecommerce-storefront-core/tests/head-manager.test.ts still passes.' );
+} );
+
 it( 'describes a product page: title, description, canonical, and social tags', function (): void {
     makeProduct( 1900, [ 'name' => 'Linen shirt', 'slug' => 'linen-shirt', 'short_description' => '<p>A <strong>breezy</strong>   shirt.</p>' ] );
 
@@ -69,7 +88,7 @@ it( 'describes a product page: title, description, canonical, and social tags', 
 } );
 
 it( 'shares the same tags as the seo prop for client navigations', function (): void {
-    makeProduct( 1900, [ 'name' => 'Linen shirt', 'slug' => 'linen-shirt', 'short_description' => 'A breezy shirt.' ] );
+    makeProduct( 1900, [ 'name' => 'Linen shirt', 'slug' => 'linen-shirt', 'sku' => 'LINEN-1', 'short_description' => 'A breezy shirt.', 'description' => 'A breezy linen shirt.' ] );
 
     $this->get( route( 'artisanpack.ecommerce.storefront.product', [ 'product' => 'linen-shirt' ] ) )
         ->assertInertia( fn ( Assert $page ) => $page
