@@ -6,7 +6,7 @@
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
  *
- * @since      2.0.0
+ * @since      1.0.0
  */
 
 declare( strict_types=1 );
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 use Throwable;
 
 /**
- * The links the storefront layout (#129) shows: the header's store
+ * The links the storefront layout shows: the header's store
  * navigation and the footer's link columns, and the store's mark.
  *
  * **Header** — "Shop all" (the catalog), then the first
@@ -47,7 +47,7 @@ use Throwable;
  * @package    ArtisanPack_UI
  * @subpackage EcommerceStorefrontInertia
  *
- * @since      2.0.0
+ * @since      1.0.0
  */
 final class StorefrontNavigation
 {

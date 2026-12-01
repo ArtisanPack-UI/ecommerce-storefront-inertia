@@ -22,7 +22,6 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia\Support;
  * @subpackage EcommerceStorefrontInertia
  *
  * @since      1.0.0
- * @since      2.0.0 `classes()` and `large()` are gone; grids use `data-columns`.
  */
 final class GridColumns
 {

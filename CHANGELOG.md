@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
 ### Added
 
 - The package scaffold: service provider, config (`artisanpack.ecommerce-storefront-inertia`), storefront route group and Inertia middleware, the Inertia root view, the install command, the satellite descriptor and the demo-store fixture seeder.
@@ -20,3 +22,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The visual-editor blocks and templates (#10): the 12 `artisanpack-commerce/*` blocks, their patterns and templates, the `ecommerceStorefrontTemplate` shared prop, server-rendered islands carrying each block's props, the `blocks.props` JSON route for saved content that has neither, and the `ap.ecommerceStorefrontInertia.blocks`, `.patterns` and `.templates` filters. Visual-editor and cms-framework stay optional.
 - Server-side rendering and SEO (#11): `StorefrontSeo` writes the title, description, canonical URL, robots, Open Graph tags and JSON-LD into the root view's head (with or without SSR, marked for both the Inertia 2 and 3 head managers) and the `ecommerceStorefront.seo` prop, with the `seo.meta` and `seo.schema` filters; `StorefrontSsr`, the `inertia.ssr` config and `install --ssr`; `PrivatePages`, which keeps the cart, checkout, order and account pages out of search engines and caches and encrypts their history state; and the `-core` `seoHeadTags()`, `seoDocumentTitle()`, `jsonLdText()` and `loadPageTranslations()`.
 - The documentation (#12), written to the org docs standard: installation for React and Vue (and SSR), usage, checkout, the front end, extending, SEO, the visual-editor blocks, localization, accessibility, and a full reference of configuration, hooks, commands, routes, the PHP API and the `-core` exports. Matches `ecommerce-storefront-livewire` 2.0.0 design.
+
+[Unreleased]: https://github.com/ArtisanPack-UI/ecommerce-storefront-inertia/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ArtisanPack-UI/ecommerce-storefront-inertia/releases/tag/v1.0.0
