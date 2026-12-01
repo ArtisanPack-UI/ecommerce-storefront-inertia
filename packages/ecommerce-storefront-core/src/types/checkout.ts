@@ -155,7 +155,10 @@ export interface StorefrontCheckoutShippingStep {
   rates: StorefrontCheckoutRate[] | null;
   /** Why the shopper has to choose a rate again. */
   notice: string | null;
-  /** The rate on the cart. */
+  /**
+   * The rate on the cart. `amount` is the rate's own price in minor units;
+   * the totals show what is charged (zero under free shipping).
+   */
   chosen: { id: string; label: string; amount: number; currency: string } | null;
 }
 

@@ -49,10 +49,10 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name'        => [ 'nullable', 'string', 'max:255' ],
-            'last_name'         => [ 'nullable', 'string', 'max:255' ],
-            'phone'             => [ 'nullable', 'string', 'max:50', 'regex:/^[0-9+().\-\s]*$/' ],
-            'accepts_marketing' => [ 'boolean' ],
+            'first_name'        => [ 'present', 'nullable', 'string', 'max:255' ],
+            'last_name'         => [ 'present', 'nullable', 'string', 'max:255' ],
+            'phone'             => [ 'present', 'nullable', 'string', 'max:50', 'regex:/^[0-9+().\-\s]*$/' ],
+            'accepts_marketing' => [ 'present', 'boolean' ],
         ];
     }
 

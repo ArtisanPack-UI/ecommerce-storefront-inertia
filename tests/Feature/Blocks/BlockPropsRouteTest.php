@@ -3,6 +3,7 @@
 declare( strict_types=1 );
 
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontRoutes;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontSeo;
 
 require_once dirname( __DIR__, 2 ) . '/Fixtures/VisualEditor/helpers.php';
 
@@ -50,6 +51,16 @@ it( 'presents a block for guests, clamping its JSON attributes', function (): vo
         ->assertJsonMissingPath( 'block.attributes.bogus' )
         ->assertJsonPath( 'block.props.heading', 'New' )
         ->assertJsonCount( 1, 'block.props.products' );
+} );
+
+it( 'keeps the answer out of shared caches, since blocks like the cart contents are the shopper\'s own', function (): void {
+    installVisualEditor();
+
+    $response = $this->getJson( blockPropsUrl( [ 'name' => 'artisanpack-commerce/cart-contents' ] ) )
+        ->assertOk()
+        ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX );
+
+    expect( (string) $response->headers->get( 'Cache-Control' ) )->toContain( 'no-store' )->toContain( 'private' );
 } );
 
 it( 'ignores attributes that aren\'t a JSON object', function ( string $attributes ): void {

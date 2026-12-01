@@ -105,7 +105,7 @@ final class CheckoutPagePresenter
                     'estimate' => $rate['estimate'],
                 ], $state['rates'] ),
                 'notice' => $state['shippingNotice'],
-                'chosen' => $cart instanceof Cart ? CartPresenter::chosenRate( $cart ) : null,
+                'chosen' => $cart instanceof Cart ? self::chosenRate( $cart ) : null,
             ],
             'review'      => [
                 'termsUrl'      => CheckoutLayout::termsUrl(),
@@ -246,6 +246,33 @@ final class CheckoutPagePresenter
             'cart'             => $route( 'cart' ),
             'login'            => $host( 'login_route' ),
             'register'         => $host( 'register_route' ),
+        ];
+    }
+
+    /**
+     * The rate on the cart, narrowed to what the page shows: the stored
+     * rate also carries the engine's method keys, the destination and the
+     * carrier's own `meta`, which stay on the server.
+     *
+     * @since 1.0.0
+     *
+     * @param  Cart  $cart  The cart.
+     *
+     * @return array{id: string, label: string, amount: int, currency: string}|null
+     */
+    private static function chosenRate( Cart $cart ): ?array
+    {
+        $rate = CartPresenter::chosenRate( $cart );
+
+        if ( null === $rate ) {
+            return null;
+        }
+
+        return [
+            'id'       => (string) ( $rate['id'] ?? '' ),
+            'label'    => (string) ( $rate['label'] ?? '' ),
+            'amount'   => (int) ( $rate['amount'] ?? 0 ),
+            'currency' => (string) ( $rate['currency'] ?? $cart->currency ),
         ];
     }
 }

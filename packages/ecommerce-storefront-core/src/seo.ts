@@ -10,6 +10,7 @@
  * @since 1.0.0
  */
 
+import { __ } from './i18n';
 import type { StorefrontJsonLd, StorefrontSeo } from './types/seo';
 
 /**
@@ -29,7 +30,7 @@ export interface SeoHeadTag {
 }
 
 /**
- * The document title: the page's title (or `fallback`, else "Shop"), then
+ * The document title: the page's title (or `fallback`, else the translated "Shop"), then
  * the store name, as `Linen shirt · Acme`. Matches
  * `StorefrontSeo::documentTitle()`.
  *
@@ -39,8 +40,8 @@ export interface SeoHeadTag {
  * @param fallback - The page's own title, used when the tags have none.
  * @returns The title.
  */
-export function seoDocumentTitle(seo: StorefrontSeo, fallback = 'Shop'): string {
-  return `${seo.title ?? fallback} · ${seo.siteName}`;
+export function seoDocumentTitle(seo: StorefrontSeo, fallback?: string): string {
+  return `${seo.title ?? fallback ?? __('Shop')} · ${seo.siteName}`;
 }
 
 /**

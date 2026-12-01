@@ -16,7 +16,7 @@ import type {
   StorefrontSelectOption,
 } from './components';
 import type { StorefrontRelatedProducts } from './product';
-import type { StorefrontPageProps } from './shared';
+import type { StorefrontPageProps, StorefrontToast } from './shared';
 
 /**
  * A cart line's thumbnail.
@@ -185,6 +185,8 @@ export interface StorefrontShippingRate {
 export interface StorefrontShippingQuote {
   rates: StorefrontShippingRate[] | null;
   announcement: string;
+  /** The throttle toast, on a 429 answer only. */
+  toasts?: StorefrontToast[];
 }
 
 /**

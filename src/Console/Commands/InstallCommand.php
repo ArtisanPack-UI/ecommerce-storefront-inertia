@@ -169,16 +169,18 @@ class InstallCommand extends Command
             import { resolveEcommerceStorefrontPage } from '@artisanpack-ui/ecommerce-storefront-react';
             import ReactDOMServer from 'react-dom/server';
 
-            createServer((page) => {
-                loadPageTranslations(page);
-
-                return createInertiaApp({
+            createServer((page) =>
+                createInertiaApp({
                     page,
                     render: ReactDOMServer.renderToString,
                     resolve: (name) => resolveEcommerceStorefrontPage(name),
-                    setup: ({ App, props }) => <App {...props} />,
-                });
-            });
+                    setup: ({ App, props }) => {
+                        loadPageTranslations(page);
+
+                        return <App {...props} />;
+                    },
+                }),
+            );
             TSX,
         'vue'   => <<<'TS'
             import { loadPageTranslations } from '@artisanpack-ui/ecommerce-storefront-core';
@@ -188,18 +190,18 @@ class InstallCommand extends Command
             import { createSSRApp, h } from 'vue';
             import { renderToString } from 'vue/server-renderer';
 
-            createServer((page) => {
-                loadPageTranslations(page);
-
-                return createInertiaApp({
+            createServer((page) =>
+                createInertiaApp({
                     page,
                     render: renderToString,
                     resolve: (name) => resolveEcommerceStorefrontPage(name),
                     setup({ App, props, plugin }) {
+                        loadPageTranslations(page);
+
                         return createSSRApp({ render: () => h(App, props) }).use(plugin);
                     },
-                });
-            });
+                }),
+            );
             TS,
     ];
 

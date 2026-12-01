@@ -65,6 +65,7 @@ it( 'applies the chosen rate straight away and updates the totals', function ():
     expect( $page['status']['announcement'] )->toBe( 'Shipping updated. Total: $35.00.' )
         ->and( $page['step'] )->toBe( 'shipping' )
         ->and( $page['summary']['totals']['total']['formatted'] )->toBe( '$35.00' )
+        ->and( $page['shipping']['chosen'] )->toBe( [ 'id' => quotedRate( $page, 'Express' ), 'label' => 'Express', 'amount' => 1500, 'currency' => 'USD' ] )
         ->and( $cart->refresh() )
         ->shipping_amount->toBe( 1500 )
         ->total_amount->toBe( 3500 )

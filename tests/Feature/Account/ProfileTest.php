@@ -80,6 +80,18 @@ it( 'validates the profile', function (): void {
     expect( $customer->refresh()->first_name )->toBe( 'Ada' );
 } );
 
+it( 'refuses a partial save rather than clearing the fields it left out', function (): void {
+    [ , $customer ] = shopper( [ 'first_name' => 'Ada', 'last_name' => 'Lovelace', 'accepts_marketing' => true ] );
+
+    $this->patch( route( 'artisanpack.ecommerce.account.profile.update' ), [ 'phone' => '555 0100' ] )
+        ->assertSessionHasErrors( [ 'first_name', 'last_name', 'accepts_marketing' ] );
+
+    expect( $customer->refresh() )
+        ->first_name->toBe( 'Ada' )
+        ->last_name->toBe( 'Lovelace' )
+        ->accepts_marketing->toBeTrue();
+} );
+
 it( 'creates the customer record on the first save', function (): void {
     $user = makeUser();
     $this->actingAs( $user );

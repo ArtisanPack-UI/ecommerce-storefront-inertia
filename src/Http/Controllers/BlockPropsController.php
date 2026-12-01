@@ -16,6 +16,7 @@ namespace ArtisanPackUI\EcommerceStorefrontInertia\Http\Controllers;
 use ArtisanPackUI\Ecommerce\Models\Product;
 use ArtisanPackUI\EcommerceStorefrontInertia\Blocks\StorefrontBlock;
 use ArtisanPackUI\EcommerceStorefrontInertia\Blocks\StorefrontBlocks;
+use ArtisanPackUI\EcommerceStorefrontInertia\Support\PrivatePages;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -77,7 +78,7 @@ class BlockPropsController extends Controller
             }
         }
 
-        return response()->json( [ 'block' => StorefrontBlocks::present( $name, self::attributes( $request->query( 'attributes' ) ) ) ] );
+        return PrivatePages::keep( response()->json( [ 'block' => StorefrontBlocks::present( $name, self::attributes( $request->query( 'attributes' ) ) ) ] ) );
     }
 
     /**

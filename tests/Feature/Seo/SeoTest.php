@@ -240,7 +240,8 @@ it( 'keeps a private page private on an Inertia visit too', function (): void {
         ->assertOk()
         ->assertHeader( 'X-Inertia', 'true' )
         ->assertHeader( 'X-Robots-Tag', StorefrontSeo::NOINDEX )
-        ->assertJsonPath( 'props.ecommerceStorefront.seo.robots', StorefrontSeo::NOINDEX );
+        ->assertJsonPath( 'props.ecommerceStorefront.seo.robots', StorefrontSeo::NOINDEX )
+        ->assertJsonPath( 'encryptHistory', true );
 } );
 
 it( 'keeps the shopper\'s own pages out of search engines', function ( string $route, string $component, bool $auth ): void {

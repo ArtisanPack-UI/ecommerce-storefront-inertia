@@ -42,6 +42,13 @@ final class PrivatePages
      * {@see StorefrontSeo} (its `<meta name="robots">` and the `seo` prop)
      * and sends the private headers ({@see self::keep()}).
      *
+     * The page is also kept encrypted in the browser's history: Inertia
+     * restores Back/Forward visits from history state without asking the
+     * server, so without encryption a guest's order, addresses and email
+     * would come back for the next person on a shared computer even after
+     * the session or signed link has ended. Hosts clear that history on
+     * logout with `Inertia::clearHistory()`.
+     *
      * @since 1.0.0
      *
      * @param  Request               $request    The request.
@@ -55,6 +62,7 @@ final class PrivatePages
     public static function render( Request $request, string $component, array $props, string $page, ?string $title = null ): Response
     {
         app( StorefrontSeo::class )->noindex( $page, $title );
+        Inertia::encryptHistory();
 
         return self::keep( Inertia::render( $component, $props )->toResponse( $request ) );
     }

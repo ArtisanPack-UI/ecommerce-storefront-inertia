@@ -34,6 +34,12 @@ describe('seoDocumentTitle', () => {
     expect(seoDocumentTitle({ ...productSeo, title: null }, 'Your cart')).toBe('Your cart · Acme');
     expect(seoDocumentTitle({ ...productSeo, title: null })).toBe('Shop · Acme');
   });
+
+  it('translates the "Shop" fallback', () => {
+    setTranslations({ Shop: 'Laden' }, 'de');
+
+    expect(seoDocumentTitle({ ...productSeo, title: null })).toBe('Laden · Acme');
+  });
 });
 
 describe('seoHeadTags', () => {
@@ -99,12 +105,17 @@ describe('loadPageTranslations', () => {
     expect(getLocale()).toBe('fr');
   });
 
-  it('changes nothing when the page carries none', () => {
+  it("clears the previous page's translations when the page carries none", () => {
     setTranslations({ Shop: 'Tienda' }, 'es');
 
     expect(loadPageTranslations({ props: { ecommerceStorefront: { locale: 'fr' } } })).toBe(false);
+    expect(__('Shop')).toBe('Shop');
+    expect(getLocale()).toBe('fr');
+
+    setTranslations({ Shop: 'Tienda' }, 'es');
+
     expect(loadPageTranslations({ props: {} })).toBe(false);
-    expect(__('Shop')).toBe('Tienda');
-    expect(getLocale()).toBe('es');
+    expect(__('Shop')).toBe('Shop');
+    expect(getLocale()).toBe('en');
   });
 });

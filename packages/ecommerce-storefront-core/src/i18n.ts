@@ -113,8 +113,11 @@ export function loadTranslations(root?: Document, locale?: string): boolean {
  * The SSR server has no document to read them from, so a full page load
  * the SSR server may render carries the locale's translations in
  * `ecommerceStorefront.translations`. Call this in the SSR entry before
- * rendering each page. Returns false, changing nothing, when the page
- * carries none.
+ * rendering each page, synchronously right before rendering (in `setup`),
+ * since the SSR server renders several pages in one process. A page that
+ * carries none clears the previous page's translations, so its strings
+ * fall back to their keys rather than another request's locale; it
+ * returns false then.
  *
  * @since 1.0.0
  *
@@ -123,14 +126,17 @@ export function loadTranslations(root?: Document, locale?: string): boolean {
  */
 export function loadPageTranslations(page: { props: Record<string, unknown> }): boolean {
   const shared = page.props.ecommerceStorefront;
-
-  if (null === shared || 'object' !== typeof shared) {
-    return false;
-  }
-
-  const { translations, locale } = shared as { translations?: unknown; locale?: unknown };
+  const { translations, locale } = (
+    null !== shared && 'object' === typeof shared ? shared : {}
+  ) as {
+    translations?: unknown;
+    locale?: unknown;
+  };
+  const pageLocale = 'string' === typeof locale && '' !== locale ? locale : 'en';
 
   if (null === translations || 'object' !== typeof translations || Array.isArray(translations)) {
+    setTranslations({}, pageLocale);
+
     return false;
   }
 
@@ -142,7 +148,7 @@ export function loadPageTranslations(page: { props: Record<string, unknown> }): 
     }
   }
 
-  setTranslations(strings, 'string' === typeof locale && '' !== locale ? locale : undefined);
+  setTranslations(strings, pageLocale);
 
   return true;
 }
