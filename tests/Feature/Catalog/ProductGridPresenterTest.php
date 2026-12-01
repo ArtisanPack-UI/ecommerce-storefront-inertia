@@ -74,3 +74,7 @@ it( 'passes the display options and heading through, and turns quick add off wit
         ->and( array_unique( array_column( $grid['products'], 'cta' ) ) )->toBe( [ null ] )
         ->and( $grid['products'][0]['headingLevel'] )->toBe( 3 );
 } );
+
+it( 'points the grid\'s quick add at the cart.add route', function (): void {
+    expect( ProductGridPresenter::present( [] )['addToCartUrl'] )->toBe( route( 'artisanpack.ecommerce.storefront.cart.add' ) );
+} );

@@ -241,13 +241,23 @@ it( 'offers quick add on the card only for a quick-addable product', function ()
         ->and( $ctas['Variable shirt'] )->not->toBe( 'add' );
 } );
 
-it( 'points quick add at the cart.add route only when it exists', function (): void {
+it( 'points quick add at the cart.add route', function (): void {
+    expect( catalogListing()['addToCartUrl'] )->toBe( route( 'artisanpack.ecommerce.storefront.cart.add' ) );
+} );
+
+it( 'leaves quick add out when the cart.add route is not registered', function (): void {
+    $routes = app( 'router' )->getRoutes();
+    $kept   = new Illuminate\Routing\RouteCollection();
+
+    foreach ( $routes->getRoutes() as $route ) {
+        if ( 'artisanpack.ecommerce.storefront.cart.add' !== $route->getName() ) {
+            $kept->add( $route );
+        }
+    }
+
+    app( 'router' )->setRoutes( $kept );
+
     expect( catalogListing()['addToCartUrl'] )->toBeNull();
-
-    Route::post( 'shop/cart-add-stand-in', static fn () => null )->name( 'artisanpack.ecommerce.storefront.cart.add' );
-    app( 'router' )->getRoutes()->refreshNameLookups();
-
-    expect( catalogListing()['addToCartUrl'] )->toBe( url( 'shop/cart-add-stand-in' ) );
 } );
 
 it( 'eager-loads what the cards need, so listing more products adds no image queries', function (): void {

@@ -106,7 +106,7 @@ final class ProductGridPresenter
             'products'      => $products->map(
                 static fn ( Product $product ): array => ProductCardPresenter::present( $product, $currency, null, null, $addToCart, null !== $heading ? 3 : 2 ),
             )->all(),
-            'addToCartUrl'  => StorefrontRoutes::has( 'cart.add' ) ? StorefrontRoutes::url( 'cart.add' ) : null,
+            'addToCartUrl'  => $addToCart && StorefrontRoutes::has( 'cart.add' ) ? StorefrontRoutes::url( 'cart.add' ) : null,
         ];
     }
 
