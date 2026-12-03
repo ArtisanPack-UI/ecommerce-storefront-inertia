@@ -188,7 +188,7 @@ loadTranslations();
 function loadPageTranslations(page: { props: Record<string, unknown> }): boolean;
 ```
 
-Reads the translations from a page's props, for server-side rendering. The SSR server has no document to read the translations element from, so a full page load the SSR server may render carries the locale's translations in `ecommerceStorefront.translations` and the locale in `ecommerceStorefront.locale`. Call it in the SSR entry right before rendering each page (in `setup`), since the SSR server renders several pages in one process. A page that carries no translations clears the previous page's, so its strings fall back to their keys rather than another request's locale. Non-string values are skipped; the locale is `en` when the page has none.
+Reads the translations from a page's props, for server-side rendering. The SSR server has no document to read the translations element from, so a full page load the SSR server may render carries the locale's translations in `ecommerceStorefront.translations` and the locale in `ecommerceStorefront.locale`. Call it in the SSR entry right before rendering each page (in `render`, before `renderToString()`), since the SSR server renders several pages in one process. A page that carries no translations clears the previous page's, so its strings fall back to their keys rather than another request's locale. Non-string values are skipped; the locale is `en` when the page has none.
 
 | Parameter | Type | Description |
 | --- | --- | --- |

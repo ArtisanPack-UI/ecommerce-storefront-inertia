@@ -78,13 +78,13 @@ import ReactDOMServer from 'react-dom/server';
 createServer((page) =>
   createInertiaApp({
     page,
-    render: ReactDOMServer.renderToString,
-    resolve: (name) => resolveEcommerceStorefrontPage(name),
-    setup: ({ App, props }) => {
+    render: (app) => {
       loadPageTranslations(page);
 
-      return <App {...props} />;
+      return ReactDOMServer.renderToString(app);
     },
+    resolve: (name) => resolveEcommerceStorefrontPage(name),
+    setup: ({ App, props }) => <App {...props} />,
   }),
 );
 ```
@@ -102,11 +102,13 @@ import { renderToString } from 'vue/server-renderer';
 createServer((page) =>
   createInertiaApp({
     page,
-    render: renderToString,
-    resolve: (name) => resolveEcommerceStorefrontPage(name),
-    setup({ App, props, plugin }) {
+    render: (app) => {
       loadPageTranslations(page);
 
+      return renderToString(app);
+    },
+    resolve: (name) => resolveEcommerceStorefrontPage(name),
+    setup({ App, props, plugin }) {
       return createSSRApp({ render: () => h(App, props) }).use(plugin);
     },
   }),
@@ -115,11 +117,13 @@ createServer((page) =>
 
 The SSR entry imports no stylesheet: the browser loads it from the client entry.
 
-### Why the translations load in `setup`
+### Why the translations load in `render`
 
 On the browser, `loadTranslations()` reads the translations element in the root view. The SSR server has no document, so it can't. Instead, a full page load that the SSR server may render carries the locale's translations in its props, as `ecommerceStorefront.translations`, and `loadPageTranslations(page)` reads them from there.
 
-Call it inside `setup`, right before the page renders, not once at the top of the file. One SSR server process renders many requests, in many locales, one after another. Loading each page's translations just before it renders keeps one request from rendering in another request's language. A page that carries no translations clears the previous page's, so its strings fall back to English rather than another shopper's locale.
+Call it inside `render`, right before `renderToString()`, not once at the top of the file and not in `setup`. One SSR server process renders many requests, in many locales, and `-core` keeps one set of translations per process. Inertia awaits between `setup` and `render`, so another request could load its own language in that gap. React's `renderToString()` is synchronous, so nothing can run between loading a page's translations and rendering it. A page that carries no translations clears the previous page's, so its strings fall back to English rather than another shopper's locale.
+
+> **Warning:** Vue's `renderToString()` is asynchronous. With `-core` 1.0, an SSR process that renders Vue pages in more than one locale can show a page in another request's language if two renders overlap. Run one SSR process per locale, or keep SSR to one locale, until `-core` keeps translations per render.
 
 ## 4. Point Vite at the SSR entry
 
@@ -200,7 +204,7 @@ See [PHP API](../reference/php-api.md).
 
 ## Using your own SSR entry
 
-If your app already has an SSR entry, don't add a second one. Resolve the storefront pages in yours, as the client entry does in [Your Own Inertia Entry](own-inertia-entry.md), and call `loadPageTranslations(page)` in `setup` before the page renders:
+If your app already has an SSR entry, don't add a second one. Resolve the storefront pages in yours, as the client entry does in [Your Own Inertia Entry](own-inertia-entry.md), and call `loadPageTranslations(page)` in `render`, right before the page renders:
 
 ```tsx
 import { isEcommerceStorefrontPage, loadPageTranslations } from '@artisanpack-ui/ecommerce-storefront-core';
@@ -212,14 +216,14 @@ import ReactDOMServer from 'react-dom/server';
 createServer((page) =>
   createInertiaApp({
     page,
-    render: ReactDOMServer.renderToString,
-    resolve: (name) =>
-      isEcommerceStorefrontPage(name) ? resolveEcommerceStorefrontPage(name) : resolveAppPage(name),
-    setup: ({ App, props }) => {
+    render: (app) => {
       loadPageTranslations(page);
 
-      return <App {...props} />;
+      return ReactDOMServer.renderToString(app);
     },
+    resolve: (name) =>
+      isEcommerceStorefrontPage(name) ? resolveEcommerceStorefrontPage(name) : resolveAppPage(name),
+    setup: ({ App, props }) => <App {...props} />,
   }),
 );
 ```
