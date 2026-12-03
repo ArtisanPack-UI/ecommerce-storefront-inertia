@@ -66,8 +66,8 @@ it( 'registers itself with the satellite registry', function (): void {
         ->and( $descriptor->migrationPaths )->toBe( [] );
 } );
 
-it( 'reports version 1.0.0', function (): void {
-    expect( EcommerceStorefrontInertiaServiceProvider::VERSION )->toBe( '1.0.0' );
+it( 'reports version 1.0.1', function (): void {
+    expect( EcommerceStorefrontInertiaServiceProvider::VERSION )->toBe( '1.0.1' );
 } );
 
 it( 'registers the view namespace', function (): void {

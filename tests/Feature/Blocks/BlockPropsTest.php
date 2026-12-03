@@ -25,6 +25,7 @@ use ArtisanPackUI\EcommerceStorefrontInertia\Registries\ProductFormRegistry;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\CheckoutLayout;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontCart;
 use ArtisanPackUI\EcommerceStorefrontInertia\Support\StorefrontContext;
+use Tests\Fixtures\Forms\NullQuantityForm;
 
 require_once dirname( __DIR__, 2 ) . '/Fixtures/VisualEditor/helpers.php';
 
@@ -165,6 +166,23 @@ it( 'shows the display price with the sale', function (): void {
 
     expect( $props['price'] )->toMatchArray( [ 'amount' => '$20.00', 'was' => '$25.00', 'onSale' => true ] )
         ->and( $props['size'] )->toBe( 'lg' );
+} );
+
+it( 'keeps a form\'s own "no stepper" when the block shows quantity', function (): void {
+    $group = Product::factory()->grouped()->create( [ 'name' => 'Tea set' ] );
+    $props = blockProps( new AddToCartBlock(), [ 'productId' => $group->id, 'showQuantity' => true ] );
+
+    expect( $props['form']['component'] )->toBe( 'grouped' )
+        ->and( $props['form']['props']['showQuantity'] )->toBeFalse()
+        ->and( $props['showQuantity'] )->toBeTrue();
+} );
+
+it( 'treats a form\'s explicit null showQuantity as no stepper', function (): void {
+    app( ProductFormRegistry::class )->register( 'simple', NullQuantityForm::class );
+
+    $props = blockProps( new AddToCartBlock(), [ 'productId' => $this->mug->id, 'showQuantity' => true ] );
+
+    expect( $props['form']['props']['showQuantity'] )->toBeFalse();
 } );
 
 it( 'presents the product\'s purchase form, without the stepper when asked', function (): void {

@@ -71,7 +71,7 @@ npm install @artisanpack-ui/hooks-js
 | `headerActions` | The header's action slots | The `header.actions` filter (see [Navigation](navigation.md#header-actions)) | `currency`, `account`, `cart` |
 | `productCardActions` | Buttons on a product card's image | The card's `actions` (see [Catalog and product cards](catalog.md#card-actions)) | None |
 | `addToCartActions` | Buttons beside "Add to cart" | The `product.addToCartActions` filter (see [Product page](product-page.md)) | None |
-| `productSections` | Product page sections and the sold-out notice | The `product.sections` and `product.soldOut` filters (see [Product page](product-page.md)) | `reviews`, `related-products`, `sold-out` |
+| `productSections` | Product page sections and the sold-out notice | The `product.sections` and `product.soldOut` filters (see [Product page](product-page.md)) | `reviews`, `related-products`, `sold-out`; React also registers `recently-viewed` |
 | `cartSections` | Sections below the cart | The `cart.sections` filter (see [Cart sections](cart-sections.md)) | `related-products` |
 | `checkoutSteps` | Checkout steps a satellite adds | The `checkout.steps` filter (see [Checkout steps](checkout-steps.md)) | None |
 

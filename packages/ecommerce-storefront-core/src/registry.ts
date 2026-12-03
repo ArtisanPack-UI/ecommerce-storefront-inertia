@@ -101,7 +101,8 @@ export interface EcommerceStorefrontRegistries<TComponent> {
    * Product page sections and notices, keyed by the `component` a section
    * or the sold-out notice names (`ap.ecommerceStorefrontInertia.product.sections`,
    * `product.soldOut`): `reviews`, `related-products` and `sold-out` are
-   * built in. Each gets its `props`.
+   * built in, and the React storefront adds `recently-viewed`. Each gets its
+   * `props`.
    */
   productSections: ClientRegistry<TComponent>;
   /**

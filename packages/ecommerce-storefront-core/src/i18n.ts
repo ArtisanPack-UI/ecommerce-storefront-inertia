@@ -113,7 +113,8 @@ export function loadTranslations(root?: Document, locale?: string): boolean {
  * The SSR server has no document to read them from, so a full page load
  * the SSR server may render carries the locale's translations in
  * `ecommerceStorefront.translations`. Call this in the SSR entry before
- * rendering each page, synchronously right before rendering (in `setup`),
+ * rendering each page, synchronously right before rendering (in `render`,
+ * before `renderToString()`; Inertia awaits between `setup` and `render`),
  * since the SSR server renders several pages in one process. A page that
  * carries none clears the previous page's translations, so its strings
  * fall back to their keys rather than another request's locale; it
