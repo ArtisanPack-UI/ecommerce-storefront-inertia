@@ -251,9 +251,9 @@ When visual-editor renders a commerce block on the server (its block preview, or
 | `[data-ec-block-fallback]` | Plain HTML (a heading and a list of linked items) shown until the client hydrates the island, and in the editor canvas, which runs no storefront code. The client replaces it. |
 | `[data-commerce-sample]` | In an editor preview that fell back to the newest product, the "Sample product" notice above the fallback |
 
-The JSON is HTML-escaped, so read it with `JSON.parse( element.dataset.ecBlockProps )`.
+The JSON is HTML-escaped (`JSON.parse( element.dataset.ecBlockProps )` reads it), but see the note below before trusting it. An editor preview with nothing to show, or a block that failed, prints a notice in place of the island, never a `data-ec-block` element.
 
-> **Note:** The React storefront ignores `data-ec-block-props` and fetches each island's props from the [`blocks.props` route](#the-blocksprops-route), reading only the name, the attributes and the interactive flag from the markup. Anything that can put markup on a page, such as a content author's rich text, could print an island of its own, and some blocks' props hold HTML and the URLs the block posts to. Until islands are signed ([#24](https://github.com/ArtisanPack-UI/ecommerce-storefront-inertia/issues/24)), a client of your own should do the same. An editor preview with nothing to show, or a block that failed, prints a notice in place of the island, never a `data-ec-block` element.
+> **Note:** The React storefront ignores `data-ec-block-props` and fetches each island's props from the [`blocks.props` route](#the-blocksprops-route), reading only the name, the attributes and the interactive flag from the markup. Anything that can put markup on a page, such as a content author's rich text, could print an island of its own, and some blocks' props hold HTML and the URLs the block posts to. Until islands are signed ([#24](https://github.com/ArtisanPack-UI/ecommerce-storefront-inertia/issues/24)), a client of your own should do the same.
 
 ## The `blocks.props` route
 
