@@ -3557,7 +3557,7 @@ Route::middleware( StorefrontRoutes::middleware() )
 
 | Constant | Value | Meaning |
 | --- | --- | --- |
-| `VERSION` | `1.0.0` | The version reported to the engine. The Composer package and the `-core`, `-react` and `-vue` npm packages share it. |
+| `VERSION` | `1.0.1` | The version reported to the engine. The Composer package and the `-core`, `-react` and `-vue` npm packages share it. |
 | `PACKAGE_NAME` | `artisanpack-ui/ecommerce-storefront-inertia` | The Composer package name |
 | `CONFIG_KEY` | `artisanpack.ecommerce-storefront-inertia` | The config key (see [Configuration](configuration.md)) |
 | `VIEW_NAMESPACE` | `ecommerce-storefront-inertia` | The view namespace |

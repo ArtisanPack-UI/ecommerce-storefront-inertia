@@ -1,6 +1,6 @@
 {
   "name": "@artisanpack-ui/ecommerce-storefront-core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Shared prop types, translations, money helpers, hook names, registry contracts and styles for the ArtisanPack UI ecommerce storefront's React and Vue front ends.",
   "license": "MIT",
   "author": "Jacob Martella <me@jacobmartella.com>",
