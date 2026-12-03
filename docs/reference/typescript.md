@@ -2871,7 +2871,7 @@ The order history filters with `?status=` and pages with `?page=`. The downloads
 
 ### Visual-editor blocks
 
-`types/blocks.ts`: the commerce blocks' props, built by `Blocks\StorefrontBlock` and `Blocks\StorefrontTemplates`. A block's props reach the client three ways: a server-rendered island (`[data-ec-block]` carrying `data-ec-block-props`), a templated page's `ecommerceStorefrontTemplate.blockProps`, or the `blocks.props` JSON route (`{ block }`). The React and Vue storefronts register a component per block name with visual-editor's renderer. Guide: [Blocks](../visual-editor/blocks.md).
+`types/blocks.ts`: the commerce blocks' props, built by `Blocks\StorefrontBlock` and `Blocks\StorefrontTemplates`. A block's props reach the client three ways: a server-rendered island (`[data-ec-block]` carrying `data-ec-block-props`, which the React storefront ignores in favor of the `blocks.props` route), a templated page's `ecommerceStorefrontTemplate.blockProps`, or the `blocks.props` JSON route (`{ block }`). The React and Vue storefronts register a component per block name with visual-editor's renderer. Guide: [Blocks](../visual-editor/blocks.md).
 
 | Type | Description |
 | --- | --- |

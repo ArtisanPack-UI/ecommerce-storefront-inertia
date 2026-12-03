@@ -167,6 +167,15 @@ it( 'shows the display price with the sale', function (): void {
         ->and( $props['size'] )->toBe( 'lg' );
 } );
 
+it( 'keeps a form\'s own "no stepper" when the block shows quantity', function (): void {
+    $group = Product::factory()->grouped()->create( [ 'name' => 'Tea set' ] );
+    $props = blockProps( new AddToCartBlock(), [ 'productId' => $group->id, 'showQuantity' => true ] );
+
+    expect( $props['form']['component'] )->toBe( 'grouped' )
+        ->and( $props['form']['props']['showQuantity'] )->toBeFalse()
+        ->and( $props['showQuantity'] )->toBeTrue();
+} );
+
 it( 'presents the product\'s purchase form, without the stepper when asked', function (): void {
     $props = blockProps( new AddToCartBlock(), [ 'productId' => $this->mug->id, 'showQuantity' => false, 'buttonText' => 'Buy now' ] );
 

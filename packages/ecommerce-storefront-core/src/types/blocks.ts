@@ -3,7 +3,8 @@
  * `Blocks\StorefrontTemplates` in ecommerce-storefront-inertia).
  *
  * A commerce block's props reach the client three ways: a server-rendered
- * island (`[data-ec-block]` carrying `data-ec-block-props`), a templated
+ * island (`[data-ec-block]` carrying `data-ec-block-props`, which the React
+ * storefront ignores in favor of the `blocks.props` route), a templated
  * page's `ecommerceStorefrontTemplate.blockProps`, or the `blocks.props`
  * JSON route (`{ block }`). The React and Vue storefronts register a
  * component per block name with visual-editor's renderer.
