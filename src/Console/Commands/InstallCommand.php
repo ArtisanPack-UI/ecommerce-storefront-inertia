@@ -172,13 +172,13 @@ class InstallCommand extends Command
             createServer((page) =>
                 createInertiaApp({
                     page,
-                    render: ReactDOMServer.renderToString,
-                    resolve: (name) => resolveEcommerceStorefrontPage(name),
-                    setup: ({ App, props }) => {
+                    render: (app) => {
                         loadPageTranslations(page);
 
-                        return <App {...props} />;
+                        return ReactDOMServer.renderToString(app);
                     },
+                    resolve: (name) => resolveEcommerceStorefrontPage(name),
+                    setup: ({ App, props }) => <App {...props} />,
                 }),
             );
             TSX,
@@ -193,11 +193,13 @@ class InstallCommand extends Command
             createServer((page) =>
                 createInertiaApp({
                     page,
-                    render: renderToString,
-                    resolve: (name) => resolveEcommerceStorefrontPage(name),
-                    setup({ App, props, plugin }) {
+                    render: (app) => {
                         loadPageTranslations(page);
 
+                        return renderToString(app);
+                    },
+                    resolve: (name) => resolveEcommerceStorefrontPage(name),
+                    setup({ App, props, plugin }) {
                         return createSSRApp({ render: () => h(App, props) }).use(plugin);
                     },
                 }),

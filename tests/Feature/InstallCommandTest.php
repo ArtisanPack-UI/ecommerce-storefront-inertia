@@ -3,6 +3,7 @@
 declare( strict_types=1 );
 
 use ArtisanPackUI\Ecommerce\Registries\PaymentGatewayRegistry;
+use ArtisanPackUI\EcommerceStorefrontInertia\Console\Commands\InstallCommand;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
@@ -165,6 +166,13 @@ it( 'prints the server-side rendering setup with --ssr', function ( string $stac
     'react' => [ 'react', 'resources/js/ecommerce-storefront-ssr.tsx', "import createServer from '@inertiajs/react/server';", 'hydrateRoot(el, <App {...props} />);' ],
     'vue'   => [ 'vue', 'resources/js/ecommerce-storefront-ssr.ts', "import createServer from '@inertiajs/vue3/server';", 'createSSRApp({ render: () => h(App, props) }).use(plugin).mount(el);' ],
 ] );
+
+it( 'loads the page\'s translations in render, with no await before the page renders', function ( string $stack ): void {
+    $entry = InstallCommand::SSR_ENTRY_FILES[ $stack ];
+
+    expect( $entry )->toMatch( '/render: \\(app\\) => \\{\\s+loadPageTranslations\\(page\\);\\s+return [\\w.]*renderToString\\(app\\);/' )
+        ->and( substr_count( $entry, 'loadPageTranslations(page);' ) )->toBe( 1 );
+} )->with( [ 'react', 'vue' ] );
 
 it( 'points at --ssr without printing the SSR setup', function (): void {
     $this->artisan( 'ecommerce-storefront-inertia:install', [ '--stack' => 'react' ] )

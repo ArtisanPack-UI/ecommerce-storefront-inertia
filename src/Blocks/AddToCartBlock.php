@@ -162,7 +162,8 @@ class AddToCartBlock extends ProductBlock
         $props = null === $form ? null : $form->present();
 
         if ( null !== $props ) {
-            $props['showQuantity'] = $attrs['showQuantity'];
+            // The block can hide the stepper, never bring back one the form leaves out (grouped).
+            $props['showQuantity'] = $attrs['showQuantity'] && ( ! array_key_exists( 'showQuantity', $props ) || (bool) $props['showQuantity'] );
         }
 
         return [

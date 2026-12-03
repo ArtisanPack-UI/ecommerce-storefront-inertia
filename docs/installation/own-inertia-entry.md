@@ -149,7 +149,7 @@ The storefront's page names, and the resolver convention behind `resolveEcommerc
 
 ## 5. Server-side rendering (optional)
 
-If your app has its own SSR entry, resolve the storefront pages there the same way, and call `loadPageTranslations(page)` in its `setup` before rendering. See [Server-Side Rendering](server-side-rendering.md#using-your-own-ssr-entry).
+If your app has its own SSR entry, resolve the storefront pages there the same way, and call `loadPageTranslations(page)` in its `render`, right before rendering. See [Server-Side Rendering](server-side-rendering.md#using-your-own-ssr-entry).
 
 ## 6. Build
 

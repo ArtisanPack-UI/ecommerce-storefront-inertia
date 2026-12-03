@@ -24,6 +24,10 @@ it( 'builds the locale\'s catalogue from the storefront\'s keys', function (): v
         ->and( count( $catalogue ) )->toBeGreaterThan( 800 );
 } );
 
+it( 'sends the strings only the React and Vue pages use', function (): void {
+    expect( Translations::catalogue( 'es' ) )->toHaveKey( 'Dismiss notification', catalogueLine( 'es', 'Dismiss notification' ) );
+} );
+
 it( 'leaves English out: every value is its key', function (): void {
     expect( Translations::catalogue( 'en' ) )->toBe( [] )
         ->and( Translations::json( 'en' ) )->toBe( '{}' );

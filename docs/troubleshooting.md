@@ -78,7 +78,7 @@ With your own root view, add `ec-storefront` to `<body>` on storefront pages. Se
 - The entry doesn't call `loadTranslations()` before the first page renders.
 - The locale changed during an Inertia visit. The catalog only arrives with a full page load.
 - An override uses a key that isn't in the package's `lang/en.json`, so it never reaches the browser.
-- With SSR, the SSR entry doesn't call `loadPageTranslations(page)` in `setup`.
+- With SSR, the SSR entry doesn't call `loadPageTranslations(page)` in `render`.
 
 **Fix:** Add the element and `lang` (see [Root View](frontend/root-view.md#using-a-root-view-of-your-own)), call `loadTranslations()` in the entry, send the shopper on with a full page load after changing their language, override only existing keys, and load each page's translations in the SSR entry (see [Server-Side Rendering](installation/server-side-rendering.md)). See [Localization](localization.md).
 
@@ -104,7 +104,7 @@ With your own root view, add `ec-storefront` to `<body>` on storefront pages. Se
 
 **Cause:** The SSR entry loads translations once, at the top of the file, instead of for each page. One SSR process renders many requests, so the first request's locale sticks.
 
-**Fix:** Call `loadPageTranslations(page)` inside `setup`, right before the page renders, as the entry `install --ssr` prints does. See [Server-Side Rendering](installation/server-side-rendering.md#why-the-translations-load-in-setup).
+**Fix:** Call `loadPageTranslations(page)` inside `render`, right before `renderToString()`, as the entry `install --ssr` prints does. See [Server-Side Rendering](installation/server-side-rendering.md#why-the-translations-load-in-render).
 
 ## Storefront pages aren't server-rendered
 

@@ -58,7 +58,7 @@ The catalog is sent with the first page only; Inertia visits between storefront 
 
 ### With server-side rendering
 
-The SSR server has no document to read the element from. So a full page load that the SSR server may render also carries the catalog in the shared `ecommerceStorefront.translations` prop. Call `loadPageTranslations( page )` in the SSR entry right before rendering each page (inside `setup`), since one SSR process renders pages for many requests. A page without translations clears the previous page's, so its strings fall back to their keys rather than another request's language. See [Server-side rendering](installation/server-side-rendering.md).
+The SSR server has no document to read the element from. So a full page load that the SSR server may render also carries the catalog in the shared `ecommerceStorefront.translations` prop. Call `loadPageTranslations( page )` in the SSR entry right before rendering each page (inside `render`, before `renderToString()`), since one SSR process renders pages for many requests. A page without translations clears the previous page's, so its strings fall back to their keys rather than another request's language. See [Server-side rendering](installation/server-side-rendering.md).
 
 ## Changing the locale
 
